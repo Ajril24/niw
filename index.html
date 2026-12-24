@@ -774,6 +774,99 @@
     }
     .goal-pill strong { color: var(--pink); }
 
+    /* Typing Indicator (Instagram DM style) */
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+    .typing-row {
+      display: none;
+      align-items: flex-end;
+      gap: 7px;
+      padding: 0 12px 6px;
+      flex-shrink: 0;
+    }
+    .typing-row.show { display: flex; }
+    .typing-bubble {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      border-bottom-left-radius: 6px;
+      padding: 7px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      box-shadow: 0 3px 10px -6px rgba(59, 31, 46, 0.14);
+    }
+    .typing-dots {
+      display: inline-flex;
+      gap: 3px;
+      align-items: center;
+    }
+    .typing-dots span {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--pink-bright);
+      animation: bounceDot 1.2s infinite ease-in-out;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+
+    /* Scroll to bottom floating button */
+    .scroll-down-btn {
+      position: absolute;
+      right: 14px;
+      bottom: 84px;
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--pink);
+      box-shadow: 0 6px 16px rgba(219, 39, 119, 0.2);
+      display: none;
+      place-items: center;
+      cursor: pointer;
+      z-index: 30;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .scroll-down-btn.show { display: grid; }
+
+    /* 3-way Difficulty Segmented Control */
+    .seg-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--pink-soft);
+      padding: 4px;
+      border-radius: 999px;
+      gap: 3px;
+    }
+    .seg-3 .seg-btn {
+      font-size: 11.5px;
+      padding: 8px 6px;
+      white-space: nowrap;
+    }
+    .kbbi-link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--pink);
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
     /* Composer */
     .composer {
       background: var(--surface);
@@ -1024,13 +1117,29 @@
 
         <!-- Mode Permainan -->
         <div class="card">
-          <div class="card-label">Mode Permainan</div>
+          <div class="card-label">Mode Permainan (Gantian)</div>
           <div class="seg-toggle">
             <button type="button" class="seg-btn active" id="gameModeBarengan">Barengan</button>
-            <button type="button" class="seg-btn" id="gameModeAdu">Adu Hemat</button>
+            <button type="button" class="seg-btn" id="gameModeDuel">Duel</button>
           </div>
           <div style="font-size:12px; color:var(--text-muted); font-weight:600; text-align:center;" id="gameModeDesc">
-            Estafet bergantian di satu tangga sampai ke kata target.
+            1 tangga bersama, wajib ganti giliran setiap 1 kata sah sampai target.
+          </div>
+        </div>
+
+        <!-- Level Kesulitan -->
+        <div class="card">
+          <div class="card-label">
+            <span>Level Kesulitan</span>
+            <span class="badge ok" id="diffBadge">5 huruf • 20+</span>
+          </div>
+          <div class="seg-3">
+            <button type="button" class="seg-btn" id="diffNormalBtn">Normal</button>
+            <button type="button" class="seg-btn" id="diffSulitBtn">Sulit</button>
+            <button type="button" class="seg-btn active" id="diffEkstremBtn">Ekstrem 20+</button>
+          </div>
+          <div style="font-size:11.5px; color:var(--text-muted); font-weight:600; text-align:center;" id="diffDesc">
+            Kata 5 huruf KBBI dengan jalur terpendek BFS minimal 20 langkah.
           </div>
         </div>
 
@@ -1173,32 +1282,44 @@
         </div>
         <div class="mode-pill-info">
           <strong id="stripModeLabel">Barengan</strong>
-          <span id="stripRoundLabel">Ronde 1</span>
+          <span id="stripScoreLabel">Skor: 0–0 • R1</span>
         </div>
       </div>
 
       <!-- Target Bar -->
       <div class="target-bar">
         <div class="target-pair">
-          <span class="word-tag start" id="startWordTag">BABI</span>
+          <span class="word-tag start" id="startWordTag">GURUN</span>
           <span style="color:var(--pink-bright); font-weight:800;">→</span>
-          <span class="word-tag goal" id="targetWordTag">KAMI</span>
+          <span class="word-tag goal" id="targetWordTag">BATIK</span>
         </div>
         <div class="target-meta">
-          <div id="optimalStepsTag">Optimal: <strong>3</strong> langkah</div>
-          <div id="currentStepsTag">Langkah: <strong>0</strong></div>
+          <div id="optimalStepsTag">Min. Optimal: <strong>20</strong></div>
+          <div id="currentStepsTag">Langkah: <strong>0</strong> • Cocok: <strong>0/5</strong></div>
         </div>
       </div>
 
       <div class="opp-bar" id="oppBar">
-        <span id="oppBarText">Pemain 2: 0 langkah</span>
-        <span style="color:var(--pink);" id="oppBarState">Sedang main</span>
+        <span id="oppBarText">Menunggu Pemain 2 gabung...</span>
+        <span style="color:var(--pink);" id="oppBarState">Salin Link</span>
       </div>
 
       <div class="hint-strip" id="hintStrip"></div>
 
       <!-- Chat Ladder -->
       <main class="chat-feed" id="chatFeed"></main>
+
+      <!-- Typing Indicator -->
+      <div class="typing-row" id="typingRow">
+        <div class="mini-av" id="typingAv">🐻</div>
+        <div class="typing-bubble">
+          <span id="typingName">Pemain 2</span>
+          <div class="typing-dots"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+
+      <!-- Scroll to bottom button -->
+      <button type="button" class="scroll-down-btn" id="scrollDownBtn" title="Scroll ke terbaru">↓</button>
 
       <!-- Composer -->
       <footer class="composer">
@@ -1235,20 +1356,13 @@
         <h3>Wasit Berdua</h3>
         <div class="big-word" id="refWordPill">KATA</div>
         <p id="refText">Kata belum ada di kamus mini. Ajukan ke lawan?</p>
+        <a class="kbbi-link-btn" id="refKbbiLink" href="https://kbbi.kemdikbud.go.id/" target="_blank" rel="noopener noreferrer">
+          🔎 Cek di KBBI Daring
+        </a>
         <div class="btn-row" id="refActions">
           <button type="button" class="btn-secondary" id="refRejectBtn">Tolak</button>
           <button type="button" class="btn-primary" id="refApproveBtn">Setuju (Ada di KBBI)</button>
         </div>
-      </div>
-    </div>
-
-    <!-- Ganti Giliran 1 HP Adu Hemat -->
-    <div class="backdrop" id="handoffSheet">
-      <div class="sheet">
-        <div class="handle"></div>
-        <h3 id="handoffTitle">Giliran Selesai!</h3>
-        <p id="handoffDesc">Serahkan HP ke Pemain 2 untuk menyelesaikan pasangan kata yang sama.</p>
-        <button type="button" class="btn-primary" id="handoffStartBtn">Mulai Giliran Pemain 2</button>
       </div>
     </div>
 
@@ -1260,9 +1374,15 @@
         <p id="winSub"></p>
         <div class="cmp-grid" id="winCompare" style="display:none;"></div>
         <div class="path-box" id="winPathBox"></div>
+        <div class="card-label" style="justify-content:center; margin-top:2px;">Kesulitan Ronde Berikutnya</div>
+        <div class="seg-3">
+          <button type="button" class="seg-btn" id="winDiffNormalBtn">Normal</button>
+          <button type="button" class="seg-btn" id="winDiffSulitBtn">Sulit</button>
+          <button type="button" class="seg-btn active" id="winDiffEkstremBtn">Ekstrem 20+</button>
+        </div>
         <div class="btn-row">
-          <button type="button" class="btn-secondary" id="winLobbyBtn">Lobby</button>
-          <button type="button" class="btn-primary" id="winAgainBtn">Main Lagi</button>
+          <button type="button" class="btn-secondary" id="winShareBtn">Salin Rekor</button>
+          <button type="button" class="btn-primary" id="winAgainBtn">Ronde Baru</button>
         </div>
       </div>
     </div>
@@ -1271,12 +1391,12 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { initializeFirestore, getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     // =========================================================================
-    // KONFIGURASI FIREBASE AKTIF (Siap GitHub Pages)
+    // KONFIGURASI FIREBASE AKTIF (Persis & Utuh)
     // =========================================================================
-    const MANUAL_FIREBASE_CONFIG = {
+    const firebaseConfig = {
       apiKey: "AIzaSyA_7FWKJxniq0Gb28gqt4LT7FBPLcuxRw4",
       authDomain: "niw12-ce4a1.firebaseapp.com",
       projectId: "niw12-ce4a1",
@@ -1286,22 +1406,29 @@
       measurementId: "G-SR9YD4HRHV"
     };
 
-    const app = initializeApp(MANUAL_FIREBASE_CONFIG);
+    const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
-    const db = getFirestore(app);
+    let db;
+    try {
+      db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+    } catch (_) {
+      db = getFirestore(app);
+    }
 
     let currentUser = null;
     let firebaseReady = false;
     let roomUnsub = null;
+    let typingTimer = null;
+    let lastTypingSent = 0;
 
     // =========================================================================
-    // KAMUS MINI KBBI 4 HURUF (Murni kata baku/umum 4 huruf)
+    // KAMUS KBBI 4 HURUF & 5 HURUF + WILDCARD BUCKET GRAPH + EXACT BFS
     // =========================================================================
     const RAW_KBBI_4 = `
       abai, abdi, acak, acap, acar, adab, adat, adik, adil, agak, agar, agen, ajar, ajak, ajal, akal, akan, akar, aksi, akut, alam, alap, alas, alat, alih, alir, alis, alun, alur, amal, aman, amat, amin, anak, aneh, anut, apel, apik, apit, arah, arak, aras, aren, arif, arus, asah, asal, asam, asap, asik, asin, asri, asuh, atap, atas, atau, atur, awak, awal, awan, awas, awet, ayah, ayam, ayat, ayun, azan,
-      babi, baca, bada, bagi, bahu, baik, baja, baju, baka, baki, baku, bala, bali, balu, bani, bara, bari, baru, basa, basi, bata, bati, batu, baut, bawa, baya, bayi, bayu, beda, beku, bela, beli, beri, besi, beta, biar, bias, bila, bima, bina, bini, biru, bisa, bisu, bobo, bola, buah, bual, buas, buat, buda, budi, buih, buka, buku, bulu, bumi, buru, busa, busi, buta,
+      babi, baca, bada, bagi, bahu, baik, baja, baju, baka, baki, baku, bala, bali, balu, bani, bara, bari, baru, basa, basi, bata, bati, batu, baut, bawa, baya, bayi, bayu, beda, beku, bela, beli, beri, besi, beta, biar, bias, bila, bina, bini, biru, bisa, bisu, bobo, bola, buah, bual, buas, buat, budi, buih, buka, buku, bulu, bumi, buru, busa, busi, buta,
       caci, cara, cari, catu, cela, ciri, cita, cium, coba, cuci, cuka, cula, cuma, cupu, curi, cuti,
-      dada, dadu, dagu, dahi, daki, daku, dalu, dama, dana, dani, dara, dari, dasa, dasi, data, datu, daun, daya, debu, demi, dera, deru, desa, dewa, dewi, diam, dian, dina, dini, diri, dosa, duda, duga, duka, duku, duli, dulu, dupa, duri, duta,
+      dada, dadu, dagu, dahi, daki, daku, dalu, dana, dani, dara, dari, dasa, dasi, data, datu, daun, daya, debu, demi, dera, deru, desa, dewa, dewi, diam, dian, dina, dini, diri, dosa, duda, duga, duka, duku, duli, dulu, dupa, duri, duta,
       enak, fana, fase, foto, gaji, gala, gali, gara, garu, gaya, gema, gila, gita, goda, guci, gula, guli, guna, guru, gusi,
       hadi, haji, haki, hala, hama, hara, hari, haru, hati, haus, hawa, hela, hias, hina, hobi, hulu, huni,
       ikan, ikat, ikut, ilmu, imam, iman, inap, info, inti, irit, isap, izin,
@@ -1318,42 +1445,1259 @@
       visi, wada, wali, wara, wira, wudu, yoga, zona
     `;
 
-    const KBBI_WORDS = Array.from(new Set(
-      RAW_KBBI_4.split(",").map(w => w.trim().toLowerCase()).filter(w => w.length === 4 && /^[a-z]+$/.test(w))
-    ));
-    const KBBI_SET = new Set(KBBI_WORDS);
+    const RAW_KBBI_5 = `
+      batas, balas, malas, mulas, mulus, lulus, luluh, luruh, suruh, suluh, sulit, kulit, kumis, tumis, tulis, tulus, mulut, sulut, sudut, surut, turut, turun, gurun, gurat, gurau, guram, buram, suram, surah, surat, sarah, marah, parah, paruh, patuh, jatuh, basah, patah, tatah, latah,
+      balai, balik, balok, balon, balut, salut, parut, larut, garut, baris, garis, laris, waris, manis, gadis, habis, tapis, lapis, napas, kapas, lepas, bebas, rebas, tebas, sebat, hebat, debat, lebat, jabat, tobat, sobat,
+      sabar, kabar, bakar, pakar, takar, cakar, makar, samar, kamar, damar, lamar, kasar, pasar, dasar,
+      busur, susur, gusur, cukur, subur, kubur, bubur, tabur, kabur,
+      rebut, sebut, kebut, debut, ribut, cabut, sabut, rabut, kabut,
+      sahut, pahat, jahat, sehat, rehat, lihat, pucat, pucuk, busuk, tusuk, rusuk, masuk, kasut, kusut, susut, kutuk, duduk, kuduk,
+      dusun, susun, racun, sabun, rabun, tabun, kebun, tekun, rukun, dukun, sukun, kurun, tahun, pohon, mohon,
+      kotak, botak, kotor, motor, bocor, molor, lapor, catur, salur, jalur, balur, galur, lutut, butut, bubut,
+      sabit, sakit, rakit, bukit, belit, kelit, pelit, selit, rumit, pamit, milik, bilik, cilik, tilik,
+      tarik, sarik, larik, carik, lirik, sirik, didik, sidik, bidik, lidik, mudik, betik, ketik, petik, detik, batik, lapik, topik,
+      sabuk, mabuk, labuk, lubuk, bubuk, tajuk, rajuk, bujuk, rujuk, sejuk, batuk, katuk, patuk, datuk, ketuk, petuk,
+      pintu, bantu, mantu, pantu, waktu, sabtu, kartu, pesta, kasta, pasta, dusta, kusta, genta, renta, cinta, pinta, minta, tinta, panti, ganti, nanti, ranti, binti, buntu, senja, manja, ganja,
+      belah, celah, lelah, selah, telah, salah, kalah, palah, malah, galah, pilah, bilah, kilah, pulah, tulah,
+      katak, batak, cetak, detak, letak, petak, retak,
+      bantu, bantu, rantai, ranta, tanta, sinta, santi, kanti, nanti, banta, canta, santa, tanta,
+      batang, pasang,
+      badai, gadai, padai, ladai, madai, radai,
+      bagas, ganas, panas, lunas, tunas, punas, dinas, kinas, minas,
+      bahas, bahar, mahar, lahar, dahar, gahar,
+      bajak, pajak, rajak, sajak, tajak, layak, kayak, sayak, mayak,
+      bakal, nakal, pakal, takal, zakal,
+      bakti, sakti, bukti, mukti,
+      balap, kalap, lalap,
+      banar, benar, genar, lunar, punar, sinar,
+      barat, darat, karat, larat, parat, sarat, syarat,
+      basil, hasil, kasil, fasil, wasil,
+      batin, latin, satin, rutin,
+      bawor, bawar, mawar, tawar, nawar, gawar, rawar,
+      bayam, bayar, layar, kayar, mayar, sayar, tayar,
+      bebek, becek, ketek, letek, petek,
+      bedah, kedah, mudah, sudah, ludah, gudah,
+      bekal, bekat, dekat, lekat, pekat, sekat, tekat,
+      belak, belok, celok, kelok, pelok, selok, telok,
+      belia, ceria, setia, sedia, media,
+      benih, jenih, penih, sedih, pedih, lebih, kasih, masih, pasih, bersih,
+      beras, keras, leras, peras, teras, seras, derau, gerau, kerau,
+      besok, desok, gesok, kesok, pesok, resok,
+      bintang,
+      biaya, buaya,
+      bijak, pijak, sijak,
+      bilas, gilas, kilas, nilas, tilas,
+      binar, dinar, sinar,
+      bobok, cocok, godok, kodok, pokok, rokok, sosok, todok,
+      bodoh, jodoh,
+      bolak, colak, golak, kolak, polak, solak, tolak,
+      bonar, donar,
+      boros, koros, poros,
+      botol, kotor,
+      bubuh, butuh, kukuh, luluh, musuh, patuh, peluh, penuh, puluh, rubuh, rusuh, suluh, suruh, tubuh, tuduh, tuguh, tujuk,
+      bugar, cagar, dagar, gagar, pagar, ragar, sagar, tagar,
+      bulan, culan, dulan, gulan, hulan, kulan, mulan, pulan, sulan, tulan,
+      bulat, gulat, kulat, mulat, pulat, sulat, tulat,
+      bumbu, sumbu,
+      bunga, sunga,
+      bunyi, sunyi,
+      buruk, curuk, guruk, juruk, kuruk, luruk, puruk, suruk,
+      butir, cutir, gutir, sutir,
+      cabai, capai, damai, ramai, pakai, tapai,
+      cacak, kacak, lacak, pacak, racak, tacak,
+      cacah, gacah, pacah,
+      cadas, padas, tadas,
+      cadar, kadar, madar, nadar, radar, sadar,
+      cagak, gagak, lagak, magak, pagak, ragak, tagak,
+      cahya, cahir, lahir, mahir, zahir,
+      cakra,
+      calon, galon, salon, talon,
+      camar, damar, gamar, kamar, lamar, samar,
+      canda, ganda, janda, landa, manda, panda, randa, sanda, tanda,
+      candi, dandi, gandi, mandi, pandi, sandi,
+      capek, kapek, lapek,
+      carut, garut, karut, larut, parut, sarut, tarut,
+      catut, datut, katut, patut, ratut,
+      cegah, megah, pegah, tegah,
+      cekap, dekap, lekap, pekap, rekap, sekap, tekap,
+      cekat, dekat, lekat, pekat, sekat, tekat,
+      celak, delak, kelak, melak, pelak, selak, telak,
+      cemas, demas, gemas, kemas, lemas, remas,
+      cepat, dapat, kapat, rapat, sapat, tapat,
+      cerah, derah, gerah, kerah, merah, perah, serah, terah,
+      cerai, derai, gerai, kerai, perai, serai, terai,
+      cetak, detak, ketak, letak, petak, retak, setak,
+      cicil, kecil, pecil,
+      cikal, dikal, lokal, vokal,
+      cincin,
+      citra, mitra, putra, sastra,
+      cobek, sobek,
+      cocor, bocor, kotor, motor,
+      corak, dorak, gorak, korak, porak, sorak, torak,
+      cuaca,
+      cukup, cukur,
+      curah, durah, gurah, lurah, murah, purah, surah,
+      curam, buram, duram, guram, kuram, muram, suram,
+      dapur, kapur, lapur, rapur, sapur, tapur,
+      darah, farah, garah, jarah, karah, marah, parah, sarah, tarah,
+      datar, gatar, latar, natar, patar, ratar, tatar,
+      dedak, ledak, pedak, sedak,
+      denda, benda, genda, kenda, renda, senda, tenda,
+      deras, keras, peras, teras,
+      derek, merek, perek,
+      derma, ferma, terma,
+      desah, kesah, lesah, resah,
+      desak, gesak, kesak, lesak, pesak, resak, sesak,
+      dewan, hewan, lawan, mawan, rawan, sawan, tawan,
+      didih, gidih, lidih, pidih,
+      digit, gigit,
+      dinam,
+      dini,
+      dosa,
+      duduk, kuduk, luduk, puduk,
+      dugah, gugah, lugah, mugah,
+      dukun, rukun, sukun, tekun,
+      dulur, galur, jalur, salur, telur,
+      dunia,
+      dusta, kusta,
+      elok,
+      emosi,
+      endap, sedap, kedap,
+      entar, getar, ketar, latar, metar, petar, retar,
+      esok,
+      fajar, hajar, lajar, najar, sajar,
+      fakir, hadir, kafir, lahir, mahir, nadir, pasir, qadir,
+      fakta,
+      fatwa, satwa,
+      fikir, kikir, pikir, zikir,
+      fokus, lokus,
+      forum,
+      gajah, rajah, wajah,
+      galak, kalak, malak, palak, salak, talak,
+      galau, halau, kalau, palau, walau,
+      gambar,
+      gamis, kamis, manis, namis, tamis,
+      ganti, nanti, panti, ranti, santi,
+      garam, haram, karam, maram, param,
+      garing,
+      gatal, batal, fatal, katal, natal,
+      gawai,
+      gawal, awal, kawal,
+      gedung,
+      gelap, kelap, lelap, selap,
+      gelar, kelar, melar, pelar, selar, telar,
+      gelas, belas, jelas, kelas, melas, pelas, selas, telat,
+      gema,
+      gemar, kamar, lamar, samar,
+      gemuk, remuk,
+      gerak, kerak, merak, perak, serak, terak,
+      gila,
+      gilir, hilir, kilir, milir, pilir, silir, tilir,
+      girang,
+      golok, kolok, molok, polok, solok,
+      gosok, losok, mosok, rosok, sosok,
+      goyah, koyah, payah, rayah,
+      gubuk, kubuk, lubuk, bubuk,
+      gugur, kukur, luhur,
+      gulir,
+      guncang,
+      gundah, pindah, rendah,
+      gurih, kasih, lebih, masih, putih, ratih, sedih,
+      hampa, jumpa, limpa, rampa, sampa, tampa,
+      hampir,
+      handal,
+      hangat,
+      hantu, bantu, mantu, pantu, pintu, santu,
+      hapus, kapus, lapus, pupus,
+      haram, karam,
+      harap, garap, karap, larap, marap, sarap,
+      harga, marga, warga,
+      harta, carta, karta, marta, warta,
+      harum, garum, jarum, karum,
+      hasut, kasut, kusut, susut,
+      hayal, kayal,
+      hemat, kemat,
+      henti, ganti, nanti, panti, ranti, senti,
+      hijab,
+      hijau,
+      hilang,
+      hitam,
+      hujan, pujan, rujan,
+      hukum, rukum,
+      hutan, butan, kutan, lutan, sutan,
+      ibarat,
+      ideal,
+      iklan,
+      iklim,
+      imbal,
+      indah, pindah, rendah, sudah, mudah,
+      induk, kunduk, tanduk,
+      ingat, sangat,
+      ingin, dingin,
+      insan,
+      intan,
+      irama, drama, utama,
+      iring,
+      iseng,
+      istana,
+      jagal, gagal, tagal,
+      jajar, hajar, fajar, lajar, najar,
+      jalan, balan, dalan, kalan, malan, nalan, palan, salan, talan,
+      jalin, salin, talin,
+      jamak, lamak, tamak,
+      jambu, bumbu, rambu, sumbu,
+      jamin, kamin, lamin, samin,
+      jamur, kamur, lamur,
+      jarak, barak, karak, larak, marak, parak, sarak, tarak,
+      jaran, karan, paran, saran,
+      jaras, baras, karas, laras, paras, saras, taras,
+      jarum, harum, karum,
+      jatuh, patuh,
+      jauhi,
+      jawab,
+      jegal, begal, legal, regal,
+      jejak, jejat, sejat,
+      jelas, belas, kelas, melas,
+      jemur, kemur, lemur, temur,
+      jenis,
+      jepit, kepit, lepit, sepit,
+      jeram, geram, kerah, keram,
+      jeruk, keruk, meruk, peruk, teruk,
+      jimat, kimat, limat,
+      jinak, pinak,
+      jodoh, bodoh,
+      joget,
+      jujur, bujur, mujur,
+      jumpa, hampa, sampa, tampa,
+      kabar, sabar,
+      kacau, kacir,
+      kadar, radar, sadar,
+      kaget,
+      kagum,
+      kail,
+      kalah, salah, malah,
+      kalam, dalam, malam, salam, talam,
+      kalau, galau, halau, palau,
+      kalbu,
+      kalem, dalem, salem,
+      kalor, galor, valor,
+      kamar, samar, damar, lamar,
+      kampung,
+      kanan, banan, lanan, manan, panan, sanan, tanan,
+      kanda, canda, ganda, landa, manda, panda, randa, sanda, tanda,
+      kapal, gapal, hapal, lapal, mapal, sapal,
+      kapas, napas, lepas,
+      kapok, dapok, lapok,
+      kapur, dapur, lapur, rapur, sapur, tapur,
+      karat, barat, darat, larat, sarat,
+      karya, marya, sarya,
+      kasat, gasat, lasat, pasat,
+      kasih, masih, pasih,
+      kasir, gasir, lasir, pasir,
+      kasur, basur, gasur, lasur, masur,
+      katun, latun, patun, ratun, satun,
+      kawal, awal, gawal,
+      kawan, cawan, dawan, gawan, lawan, mawan, rawan, sawan, tawan,
+      kawat, gawat, rawat,
+      kebel,
+      kebun, sabun, tabun, tekun,
+      kecil, cicil, pecil,
+      kedai, badai, gadai, padai,
+      kedap, sedap,
+      kedok, dedok,
+      kekal, bekal, dekal, sekal,
+      kelam, dalam, malam, salam, selam,
+      kelas, belas, jelas, melas, selas,
+      kelok, belok, celok, pelok, selok, telok,
+      keluh, peluh, seluh,
+      kemas, cemas, demas, gemas, lemas, remas,
+      kemudi,
+      kenal, benal, penal,
+      kenan, kanan,
+      kental,
+      kepal, depal, kapal, tepal,
+      keras, beras, deras, peras, teras,
+      kerat, berat, derat, serat, terat,
+      keren, seren,
+      kerja,
+      kerta, kertu,
+      keruh, deruh, luruh, penuh, suruh,
+      keruk, jeruk, meruk, peruk, teruk,
+      kesal,
+      keset,
+      ketan,
+      ketat, detat,
+      ketik, betik, detik, petik,
+      ketuk, batuk, datuk, katuk, patuk, petuk,
+      kibar, lebar, sabar, sebar,
+      kikir, fikir, pikir, zikir,
+      kilan,
+      kilap,
+      kilas, bilas, gilas, nilas, tilas,
+      kilat,
+      kilau,
+      kimia,
+      kipas, lipas,
+      kirai,
+      kirim,
+      kisah, pisah,
+      kisar,
+      kitab,
+      klise,
+      kolam, bolam, solam,
+      kolot,
+      komik,
+      kompas,
+      konon,
+      koper,
+      koran,
+      kotak, botak,
+      kotor, motor,
+      koyan,
+      kredit,
+      krisis,
+      kritis,
+      kuasa,
+      kubus,
+      kucai,
+      kucing,
+      kucur, cucur,
+      kudus,
+      kukur, gugur,
+      kulah, pulah, tulah,
+      kuliah,
+      kulit, sulit,
+      kuman,
+      kumis, tumis,
+      kunci,
+      kuning,
+      kuno,
+      kuota,
+      kupas,
+      kurma,
+      kurung,
+      kurus, lurus,
+      kusir,
+      kusut, kasut, susut,
+      kutip,
+      kutuk,
+      label, tabel,
+      labil,
+      ladang,
+      lafal,
+      lahap, tahap,
+      lahan, bahan, dahan, gahan, jahan, mahan, pahan, sahan, tahan,
+      lahir, mahir, zahir,
+      lajang,
+      lalai, balai,
+      lalap, balap, kalap,
+      lalu,
+      laman, aman, naman, paman, raman, saman, taman, zaman,
+      lamar, kamar, samar, damar,
+      lampu, mampu,
+      lancar,
+      landa, canda, ganda, janda, manda, panda, randa, sanda, tanda,
+      langit,
+      lantai,
+      lantar,
+      lanyak, banyak,
+      lapang,
+      lapar, dapar, kapar, papak, papar, sapar, tapar,
+      lapik, topik,
+      lapis, tapis,
+      lapor,
+      larang,
+      laras, baras, karas, paras, saras, taras,
+      larik, carik, sarik, tarik,
+      laris, baris, garis, waris,
+      larut, garut, karut, parut, sarut, tarut,
+      lasak, masak, pasak, rasak, sasak,
+      latah, patah, tatah,
+      latar, datar, gatar, natar, patar, ratar, tatar,
+      lawak, awak, bawak,
+      lawan, cawan, dawan, gawan, kawan, mawan, rawan, sawan, tawan,
+      layak, bajak, kayak, mayak, sayak,
+      layan,
+      layang,
+      layar, bayar, kayar, mayar, sayar, tayar,
+      layu,
+      lazim,
+      lebar, debar, sebar,
+      lebat, debat, hebat, jabat, sebat,
+      lebih, sedih, pedih,
+      lecet,
+      ledak, dedak, pedak, sedak,
+      legam,
+      leher,
+      lekas, bekas,
+      lekat, bekat, dekat, pekat, sekat, tekat,
+      lelah, belah, celah, selah, telah,
+      lelap, gelap, kelap, selap,
+      lemak, semak,
+      lemas, cemas, demas, gemas, kemas, remas,
+      lembaga,
+      lempar,
+      lengah,
+      lengan,
+      lengkap,
+      lenyap,
+      lepas, kapas, napas,
+      lerai,
+      lesat, pesat,
+      lesung,
+      letak, cetak, detak, petak, retak,
+      lewat, rawat,
+      lezat,
+      liat,
+      libur,
+      licik,
+      licin,
+      lidah, mudah, sudah,
+      lihat, pahat, jahat, sehat, rehat,
+      lilit,
+      limas,
+      limpa, hampa, jumpa, rampa, sampa, tampa,
+      lincah,
+      lintas,
+      lipat, sipat,
+      liput, siput,
+      lirik, sirik,
+      liur,
+      lobak,
+      logam,
+      logis,
+      loker,
+      lokasi,
+      lomba,
+      lorong,
+      loyang,
+      luar,
+      lubang,
+      luber,
+      lucu,
+      ludah, mudah, sudah,
+      lugas, tugas,
+      luhur,
+      luka,
+      lukis,
+      luluh, luruh,
+      lulus, mulus,
+      lumat,
+      lumpur,
+      lunak,
+      lunas, ganas, panas, tunas,
+      lupa,
+      luput,
+      lurah, curah, gurah, murah, purah, surah,
+      lurus, kurus,
+      lusin,
+      lutut, butut,
+      luwes,
+      maaf,
+      mabuk, labuk, lubuk, sabuk,
+      madat, padat,
+      magis,
+      mahal,
+      mahir, lahir, zahir,
+      makan, pakan, rakan, sakan,
+      makar, bakar, cakar, pakar, takar,
+      makin, yakin,
+      makna,
+      malam, dalam, kalam, salam, talam,
+      malas, balas, mulas,
+      malu,
+      mamah, ramah,
+      mampu, lampu,
+      mandi, candi, dandi, gandi, pandi, sandi,
+      manis, gadis, habis,
+      manja, ganja, senja,
+      manta,
+      mantu, bantu, pantu, pintu,
+      marah, parah, sarah,
+      maret,
+      marga, harga, warga,
+      marka,
+      masak, lasak, pasak, rasak, sasak,
+      masam, asam,
+      masih, kasih, pasih,
+      masuk, busuk, rusuk, tusuk,
+      matang,
+      materi,
+      mawar, bawar, gawar, nawar, rawar, tawar,
+      mayat,
+      media, sedia, setia,
+      megah, cegah, pegah, tegah,
+      mekar, bekar,
+      melaju,
+      melati,
+      memang,
+      menang,
+      menit,
+      merah, cerah, derah, gerah, kerah, perah, serah, terah,
+      merak, gerak, kerak, perak, serak, terak,
+      merdu,
+      merek, derek, perek,
+      mesin,
+      mesra,
+      mewah,
+      milik, bilik, cilik, tilik,
+      mimpi,
+      minat,
+      minta, cinta, pinta, tinta,
+      minum,
+      mirip,
+      mitos,
+      mitra, citra, putra,
+      mobil,
+      modal,
+      model,
+      mohon, pohon,
+      molek,
+      momen,
+      moral,
+      motor, kotor,
+      muara, suara,
+      mudah, lidah, ludah, sudah,
+      mudik, bidik, didik, lidik, sidik,
+      muka,
+      mukim,
+      mulai,
+      mulas, balas, malas,
+      mulus, lulus,
+      mulut, sulut,
+      murni,
+      murah, curah, durah, gurah, lurah, purah, surah,
+      muram, buram, curam, duram, guram, kuram, suram,
+      musim,
+      musuh, bubuh, butuh, kukuh, luluh, patuh, peluh, penuh, puluh, rubuh, rusuh, suluh, suruh, tubuh, tuduh,
+      mutlak,
+      nabati,
+      nadar, cadar, kadar, madar, radar, sadar,
+      nafas,
+      naik,
+      nakal, bakal, pakal, takal,
+      nalar,
+      naluri,
+      nama,
+      nanti, ganti, panti, ranti, santi,
+      napas, kapas, lepas,
+      narasi,
+      nasib,
+      natar, datar, gatar, latar, patar, ratar, tatar,
+      nazar,
+      nekat, bekat, dekat, lekat, pekat, sekat, tekat,
+      nenek,
+      netral,
+      ngeri,
+      niaga,
+      nihil,
+      nilai,
+      nomor,
+      norma,
+      notes,
+      novel,
+      nyala,
+      nyaman,
+      nyata,
+      nyawa,
+      nyeri,
+      obrol,
+      oknum,
+      olah,
+      oleh,
+      ombak,
+      opini,
+      orang,
+      orbit,
+      order,
+      organ,
+      padam,
+      padan,
+      padat, madat,
+      padma,
+      pagar, bugar, cagar, dagar, gagar, ragar, sagar, tagar,
+      pahat, jahat, lihat, rehat, sahut, sehat,
+      pahit,
+      pajak, bajak, rajak, sajak, tajak,
+      pakai, cabai, capai, damai, ramai, tapai,
+      pakar, bakar, cakar, makar, takar,
+      paket,
+      paksa,
+      palsu,
+      palung,
+      paman, aman, laman, naman, raman, saman, taman, zaman,
+      pamit, rumit,
+      panah, tanah,
+      panas, ganas, lunas, tunas,
+      panci,
+      panda, canda, ganda, janda, landa, manda, randa, sanda, tanda,
+      panggil,
+      panggung,
+      panik,
+      panjat,
+      panjang,
+      pantai,
+      panti, ganti, nanti, ranti, santi,
+      pantu, bantu, mantu, pintu,
+      papak,
+      papan,
+      papar, dapar, kapar, lapar, sapar, tapar,
+      parah, marah, sarah,
+      paras, baras, karas, laras, saras, taras,
+      parit,
+      parkir,
+      paruh, patuh,
+      parut, garut, karut, larut, salut, sarut, tarut,
+      pasal,
+      pasang,
+      pasar, dasar, kasar,
+      pasir, kasir,
+      pasok,
+      pasti,
+      patah, latah, tatah,
+      paten,
+      patok,
+      patuh, jatuh, paruh,
+      patuk, batuk, datuk, katuk, ketuk, petuk,
+      patut, catut, datut, katut, ratut,
+      payah, goyah, koyah, rayah,
+      payung,
+      pecah,
+      pecat,
+      pedas,
+      pedih, lebih, sedih,
+      pegah, cegah, megah, tegah,
+      pejam,
+      pekat, bekat, dekat, lekat, sekat, tekat,
+      pelan,
+      pelik,
+      pelit, belit, kelit, selit,
+      peluh, keluh, seluh,
+      peluk,
+      penat,
+      pendek,
+      penuh, luluh, musuh, suluh, suruh, tubuh,
+      pepes,
+      perah, cerah, derah, gerah, kerah, merah, serah, terah,
+      perak, gerak, kerak, merak, serak, terak,
+      peran,
+      peras, beras, deras, keras, teras,
+      pergi,
+      perih,
+      perlu,
+      perut,
+      pesan,
+      pesat, lesat,
+      pesta, kasta, pasta,
+      petak, cetak, detak, letak, retak,
+      petik, betik, detik, ketik,
+      petir,
+      petuk, batuk, datuk, katuk, ketuk, patuk,
+      piala,
+      picik,
+      pidato,
+      pihak,
+      pijak, bijak, sijak,
+      pijat,
+      pikir, fikir, kikir, zikir,
+      pikul,
+      pilah, bilah, kilah,
+      pilih,
+      pinang,
+      pindah, indah, rendah,
+      pinta, cinta, minta, tinta,
+      pintu, bantu, mantu, pantu,
+      pipih,
+      piring,
+      pisah, kisah,
+      pisau,
+      pohon, mohon,
+      pojok,
+      pokok, bobok, cocok, godok, kodok, rokok, sosok,
+      polos,
+      pompa,
+      pondok,
+      poros, boros,
+      porsi,
+      potong,
+      prinsip,
+      puasa,
+      pucat,
+      pucuk,
+      pudar,
+      pujian,
+      pukat,
+      pukul,
+      pulah, tulah,
+      pulang,
+      pulau,
+      pulih,
+      puluh, luluh, musuh, penuh, suluh, suruh, tubuh,
+      punah,
+      puncak,
+      punya,
+      puput,
+      purba,
+      pusaka,
+      pusat,
+      pusing,
+      putar,
+      putih, gurih, ratih,
+      putra, citra, mitra,
+      putri,
+      putus,
+      rabun, dusun, kebun, racun, sabun, tabun, tekun,
+      rabut, cabut, kabut, rabut, rebut, sabut,
+      racik,
+      racun, dusun, kebun, rabun, sabun, tabun, tekun,
+      radar, cadar, kadar, madar, nadar, sadar,
+      raden,
+      ragam,
+      rahasia,
+      rahim,
+      rajah, gajah, wajah,
+      rajak, bajak, pajak, sajak, tajak,
+      rajin,
+      rajuk, bujuk, rujuk, tajuk,
+      rakit, bukit, sabit, sakit,
+      rakus,
+      rakyat,
+      ramah, mamah,
+      ramai, cabai, capai, damai, pakai, tapai,
+      rambu, bumbu, jambu, sumbu,
+      rampung,
+      rancu,
+      randa, canda, ganda, janda, landa, manda, panda, sanda, tanda,
+      rantai,
+      ranti, ganti, nanti, panti, santi,
+      ranum,
+      rapat, cepat, dapat, kapat, sapat, tapat,
+      rapih,
+      rapor,
+      rapuh,
+      rasai,
+      rasio,
+      ratap,
+      ratas,
+      ratih, gurih, putih,
+      ratna,
+      ratut, catut, datut, katut, patut,
+      rawan, cawan, dawan, gawan, kawan, lawan, mawan, sawan, tawan,
+      rawat, gawat, kawat,
+      rayah, goyah, koyah, payah,
+      rayap,
+      rebus,
+      rebut, debut, kebut, ribut, sebut,
+      redam,
+      redup,
+      regal, begal, jegal, legal,
+      rehat, jahat, lihat, pahat, sehat,
+      rekan,
+      rekap, cekap, dekap, lekap, pekap, sekap, tekap,
+      remas, cemas, demas, gemas, kemas, lemas,
+      remeh,
+      remuk, gemuk,
+      renang,
+      renda, benda, denda, genda, kenda, senda, tenda,
+      renta, genta,
+      resah, desah, kesah, lesah,
+      resep,
+      resmi,
+      restu,
+      retak, cetak, detak, letak, petak,
+      riang,
+      ribut, debut, kebut, rebut, sebut,
+      rimba,
+      rindu,
+      ringan,
+      rinti,
+      risau,
+      riuh,
+      riwayat,
+      robek,
+      rohani,
+      rokok, bobok, cocok, godok, kodok, pokok, sosok,
+      rompi,
+      ronda,
+      ronta,
+      roti,
+      ruang,
+      rubuh, bubuh, butuh, kukuh, luluh, musuh, patuh, peluh, penuh, puluh, rusuh, suluh, suruh, tubuh, tuduh,
+      rujuk, bujuk, rajuk, tajuk,
+      rukun, dukun, sukun, tekun,
+      rumah,
+      rumit, pamit,
+      rumput,
+      runcing,
+      runding,
+      rupa,
+      rupiah,
+      rusak,
+      rusuh, bubuh, butuh, kukuh, luluh, musuh, patuh, peluh, penuh, puluh, rubuh, suluh, suruh, tubuh, tuduh,
+      rusuk, busuk, masuk, tusuk,
+      rutin, batin, latin, satin,
+      sabar, kabar,
+      sabit, bukit, rakit, sakit,
+      sabtu, kartu, waktu,
+      sabuk, labuk, lubuk, mabuk,
+      sabun, dusun, kebun, rabun, racun, tabun, tekun,
+      sabut, cabut, kabut, rabut,
+      sadar, cadar, kadar, madar, nadar, radar,
+      sajak, bajak, pajak, rajak, tajak,
+      sakit, bukit, rakit, sabit,
+      saksi,
+      sakti, bakti, bukti, mukti,
+      salah, kalah, malah,
+      salam, dalam, kalam, malam, talam,
+      salat,
+      saldo,
+      salin, jalin, talin,
+      salju,
+      salon, calon, galon, talon,
+      salur, balur, galur, jalur,
+      salut, balut,
+      samar, damar, kamar, lamar,
+      sambil,
+      sambut,
+      sampa, hampa, jumpa, limpa, rampa, tampa,
+      sampah,
+      sampai,
+      sana,
+      sanda, canda, ganda, janda, landa, manda, panda, randa, tanda,
+      sandi, candi, dandi, gandi, mandi, pandi,
+      sangat, ingat,
+      sanggup,
+      sangka,
+      sanksi,
+      santai,
+      santan,
+      santi, ganti, nanti, panti, ranti,
+      santun,
+      sapar, dapar, kapar, lapar, papar, tapar,
+      sarah, marah, parah,
+      saran, jaran, karan, paran,
+      sarang,
+      sarap, garap, harap, karap, larap, marap,
+      sarat, barat, darat, karat, larat,
+      sarik, carik, larik, tarik,
+      saring,
+      satir,
+      satuan,
+      satwa, fatwa,
+      saudara,
+      sawah,
+      sawan, cawan, dawan, gawan, kawan, lawan, mawan, rawan, tawan,
+      sayap,
+      sayur,
+      sebab,
+      sebar, debar, lebar,
+      sebat, debat, hebat, jabat, lebat,
+      sebut, debut, kebut, rebut, ribut,
+      sedang,
+      sedap, kedap,
+      sedia, media, setia,
+      sedih, lebih, pedih,
+      segar,
+      sehat, jahat, lihat, pahat, rehat,
+      sejak,
+      sejuk, bujuk, rajuk, rujuk, tajuk,
+      sekap, cekap, dekap, lekap, pekap, rekap, tekap,
+      sekat, bekat, dekat, lekat, pekat, tekat,
+      selai,
+      selam, kelam,
+      selas, belas, jelas, kelas, melas,
+      selat,
+      selera,
+      selit, belit, kelit, pelit,
+      selok, belok, celok, kelok, pelok, telok,
+      seluruh,
+      semak, lemak,
+      semangat,
+      sempat,
+      semua,
+      semut,
+      senam,
+      senang,
+      senar,
+      senda, benda, denda, genda, kenda, renda, tenda,
+      sendok,
+      sengit,
+      senja, ganja, manja,
+      sentak,
+      senti, ganti, henti, nanti, panti, ranti,
+      sepatu,
+      sepuh,
+      serah, cerah, derah, gerah, kerah, merah, perah, terah,
+      serai, cerai, derai, gerai, kerai, perai, terai,
+      serak, gerak, kerak, merak, perak, terak,
+      seram,
+      serang,
+      serat, berat, derat, kerat, terat,
+      serba,
+      serbu,
+      seret,
+      seru,
+      sesak, desak, gesak, kesak, lesak, pesak, resak,
+      sesal,
+      sesat,
+      setan,
+      setia, media, sedia,
+      setir,
+      setor,
+      setuju,
+      siaga,
+      siang,
+      siapa,
+      sibuk,
+      sidang,
+      sidik, bidik, didik, lidik, mudik,
+      sifat,
+      sigap,
+      sihir,
+      sikap,
+      sikat,
+      siklus,
+      siksa,
+      silam,
+      silat,
+      silau,
+      silih,
+      simak,
+      simpan,
+      sinar, benar, binar, dinar,
+      singa,
+      sini,
+      sipat, lipat,
+      sipil,
+      siput, liput,
+      sirah,
+      siram,
+      sirih,
+      sirik, lirik,
+      sirna,
+      siswa,
+      sitir,
+      skala,
+      skema,
+      sobat, tobat,
+      sobek, cobek,
+      sodok,
+      sogok,
+      solak, bolak, colak, golak, kolak, polak, tolak,
+      sopan,
+      sopir,
+      sorak, corak, dorak, gorak, korak, porak, torak,
+      sore,
+      sosok, bobok, cocok, godok, kodok, pokok, rokok,
+      staf,
+      suami,
+      suara, muara,
+      subuh,
+      subur, bubur, kubur, tabur,
+      sudah, lidah, ludah, mudah,
+      sudut, sulut, surut,
+      sujud,
+      sukas,
+      sukma,
+      sukun, dukun, rukun, tekun,
+      sulam,
+      sulap,
+      sulit, kulit,
+      suluh, luluh, luruh, musuh, penuh, puluh, suruh, tubuh,
+      sulut, mulut, sudut, surut,
+      sumbu, bumbu, jambu, rambu,
+      sumur,
+      sungai,
+      suntik,
+      sunyi, bunyi,
+      supir,
+      surah, curah, gurah, lurah, murah, purah,
+      suram, buram, curam, duram, guram, kuram, muram,
+      surat,
+      surga,
+      suruh, luluh, luruh, musuh, penuh, puluh, suluh, tubuh,
+      surut, sudut, sulut, turut,
+      susah,
+      susun, dusun,
+      susur, busur, gusur,
+      susut, kasut, kusut,
+      syarat,
+      tabah,
+      tabel, label,
+      tabrak,
+      tabun, dusun, kebun, rabun, racun, sabun, tekun,
+      tabung,
+      tabur, bubur, kubur, subur,
+      tadah,
+      tagar, bugar, cagar, dagar, gagar, pagar, ragar, sagar,
+      tagih,
+      tahan, bahan, dahan, gahan, jahan, lahan, mahan, pahan, sahan,
+      tahap, lahap,
+      tahu,
+      tahun,
+      tajam,
+      tajak, bajak, pajak, rajak, sajak,
+      tajuk, bujuk, rajuk, rujuk, sejuk,
+      takal, bakal, nakal, pakal,
+      takar, bakar, cakar, makar, pakar,
+      takut,
+      talam, dalam, kalam, malam, salam,
+      tali,
+      talon, calon, galon, salon,
+      tamak, jamak, lamak,
+      taman, aman, laman, naman, paman, raman, saman, zaman,
+      tamat,
+      tamba,
+      tampa, hampa, jumpa, limpa, rampa, sampa,
+      tampi,
+      tanah, panah,
+      tanam,
+      tanda, canda, ganda, janda, landa, manda, panda, randa, sanda,
+      tangan,
+      tangga,
+      tanggung,
+      tangis,
+      tanjak,
+      tanpa,
+      tanya,
+      tapai, cabai, capai, damai, pakai, ramai,
+      tapak,
+      tapar, dapar, kapar, lapar, papar, sapar,
+      tapis, lapis,
+      taraf,
+      tarak, barak, karak, larak, marak, parak, sarak,
+      tarik, carik, larik, sarik,
+      taruh,
+      tarut, carut, garut, karut, larut, parut, sarut,
+      tatah, latah, patah,
+      tatap,
+      tatar, datar, gatar, latar, natar, patar, ratar,
+      tawar, bawar, gawar, mawar, nawar, rawar,
+      tawas,
+      tebak,
+      tebal,
+      tebar,
+      tebas, bebas, rebas,
+      tebus,
+      teduh,
+      tegah, cegah, megah, pegah,
+      tegak,
+      tegas,
+      teguh,
+      teguk,
+      tegur,
+      tekap, cekap, dekap, lekap, pekap, rekap, sekap,
+      tekat, bekat, dekat, lekat, pekat, sekat,
+      tekan,
+      tekad,
+      tekun, dukun, kebun, rabun, racun, rukun, sabun, sukun, tabun,
+      telah, belah, celah, lelah, selah,
+      telan,
+      telat, belas, gelas, jelas, kelas, melas,
+      telok, belok, celok, kelok, pelok, selok,
+      telur, galur, jalur, salur,
+      teman,
+      tembaga,
+      tembak,
+      tempat,
+      tempo,
+      temui,
+      tenag,
+      tenar,
+      tenda, benda, denda, genda, kenda, renda, senda,
+      tengah,
+      tenggang,
+      tengok,
+      tenis,
+      tentu,
+      tenun,
+      tepat,
+      terah, cerah, derah, gerah, kerah, merah, perah, serah,
+      terai, cerai, derai, gerai, kerai, perai, serai,
+      terak, gerak, kerak, merak, perak, serak,
+      teras, beras, deras, keras, peras,
+      terat, berat, derat, kerat, serat,
+      terbit,
+      terima,
+      terjun,
+      terka,
+      teruk, jeruk, keruk, meruk, peruk,
+      terus,
+      tetap,
+      tetas,
+      tiada,
+      tiang,
+      tiara,
+      tidak,
+      tidur,
+      tikam,
+      tikar,
+      tiket,
+      tikus,
+      tilas, bilas, gilas, kilas, nilas,
+      tilik, bilik, cilik, milik,
+      timah,
+      timba,
+      timbul,
+      timpa,
+      timur,
+      tindak,
+      tinggi,
+      tinta, cinta, minta, pinta,
+      tipis,
+      tirai,
+      tiram,
+      tiruan,
+      titah,
+      titik,
+      titip,
+      tobat, sobat,
+      tokoh,
+      tolak, bolak, colak, golak, kolak, polak, solak,
+      tolong,
+      tomat,
+      tombak,
+      tongkat,
+      topan,
+      topeng,
+      topik, lapik,
+      torak, corak, dorak, gorak, korak, porak, sorak,
+      total,
+      trans,
+      tuang,
+      tubuh, bubuh, butuh, kukuh, luluh, musuh, patuh, peluh, penuh, puluh, rubuh, rusuh, suluh, suruh, tuduh,
+      tuduh, bubuh, butuh, kukuh, luluh, musuh, patuh, peluh, penuh, puluh, rubuh, rusuh, suluh, suruh, tubuh,
+      tugas, lugas,
+      tuhan,
+      tujuh,
+      tukar,
+      tulah, pulah,
+      tulis, tumis,
+      tulus, lulus, mulus,
+      tumbuh,
+      tumis, kumis, tulis,
+      tunda,
+      tunggal,
+      tunggu,
+      tuntas,
+      tuntut,
+      tupai,
+      turun, gurun,
+      turut, surut,
+      tusuk, busuk, masuk, rusuk,
+      tutup,
+      ucap,
+      udara,
+      ujung,
+      ukuran,
+      ulang,
+      ultah,
+      ulung,
+      umpan,
+      umum,
+      undur,
+      unggul,
+      ungsi,
+      unjuk,
+      unsur,
+      untuk,
+      untung,
+      upaya,
+      urung,
+      usaha,
+      usung,
+      utama, drama, irama,
+      utara,
+      utuh,
+      wabah,
+      wadah,
+      wafat,
+      wajah, gajah, rajah,
+      wajib,
+      waktu, kartu, sabtu,
+      walau, galau, halau, kalau, palau,
+      wangi,
+      waras,
+      warga, harga, marga,
+      waris, baris, garis, laris,
+      warna,
+      warta, carta, harta, karta, marta,
+      warung,
+      wasit,
+      watak,
+      wisma,
+      wujud,
+      yakin, makin,
+      yatim,
+      zahir, lahir, mahir,
+      zakat,
+      zaman, aman, laman, naman, paman, raman, saman, taman,
+      zikir, fikir, kikir, pikir
+    `;
+
+    function parseCleanWords(raw, len) {
+      return Array.from(new Set(
+        raw.split(",").map(w => w.trim().toLowerCase()).filter(w => w.length === len && /^[a-z]+$/.test(w))
+      ));
+    }
+
+    const KBBI_4 = parseCleanWords(RAW_KBBI_4, 4);
+    const KBBI_5 = parseCleanWords(RAW_KBBI_5, 5);
+    const DICT_BY_LEN = {
+      4: new Set(KBBI_4),
+      5: new Set(KBBI_5)
+    };
 
     function diffPositions(a, b) {
       const out = [];
-      for (let i = 0; i < 4; i++) if (a[i] !== b[i]) out.push(i);
+      for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) out.push(i);
       return out;
     }
 
     function diffCount(a, b) {
       let c = 0;
-      for (let i = 0; i < 4; i++) if (a[i] !== b[i]) c++;
+      for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) c++;
       return c;
     }
 
-    const ADJ = new Map();
-    for (const w of KBBI_WORDS) ADJ.set(w, []);
-    for (let i = 0; i < KBBI_WORDS.length; i++) {
-      for (let j = i + 1; j < KBBI_WORDS.length; j++) {
-        if (diffCount(KBBI_WORDS[i], KBBI_WORDS[j]) === 1) {
-          ADJ.get(KBBI_WORDS[i]).push(KBBI_WORDS[j]);
-          ADJ.get(KBBI_WORDS[j]).push(KBBI_WORDS[i]);
+    function buildWildcardGraph(words) {
+      const buckets = new Map();
+      const adj = new Map();
+      for (const w of words) {
+        adj.set(w, []);
+        for (let i = 0; i < w.length; i++) {
+          const pattern = w.slice(0, i) + "_" + w.slice(i + 1);
+          if (!buckets.has(pattern)) buckets.set(pattern, []);
+          buckets.get(pattern).push(w);
         }
       }
+      for (const list of buckets.values()) {
+        for (let i = 0; i < list.length; i++) {
+          for (let j = i + 1; j < list.length; j++) {
+            const a = list[i], b = list[j];
+            adj.get(a).push(b);
+            adj.get(b).push(a);
+          }
+        }
+      }
+      return adj;
     }
 
+    const ADJ_BY_LEN = {
+      4: buildWildcardGraph(KBBI_4),
+      5: buildWildcardGraph(KBBI_5)
+    };
+
     function findShortestPath(start, end) {
+      if (!start || !end || start.length !== end.length) return null;
       if (start === end) return [start];
-      if (!ADJ.has(start) || !ADJ.has(end)) return null;
+      const adj = ADJ_BY_LEN[start.length];
+      if (!adj || !adj.has(start) || !adj.has(end)) return null;
       const q = [start];
       const prev = new Map([[start, null]]);
       while (q.length) {
         const cur = q.shift();
-        for (const nxt of ADJ.get(cur) || []) {
+        for (const nxt of adj.get(cur) || []) {
           if (!prev.has(nxt)) {
             prev.set(nxt, cur);
             if (nxt === end) {
@@ -1369,26 +2713,92 @@
       return null;
     }
 
-    const RAW_PAIRS = [
-      ["babi", "kami"], ["buku", "kaki"], ["sapi", "mata"], ["kota", "bola"],
-      ["hati", "mati"], ["kopi", "sapi"], ["nasi", "gula"], ["baju", "baru"],
-      ["pita", "kita"], ["biru", "baru"], ["guru", "buku"], ["malu", "palu"],
-      ["masa", "rasa"], ["roda", "kota"], ["kaki", "mata"], ["batu", "ratu"],
-      ["lupa", "rupa"], ["jari", "kami"], ["pagi", "lagi"], ["dana", "sana"],
-      ["bola", "pola"], ["gula", "mula"], ["toko", "soto"], ["muka", "suka"],
-      ["saya", "gaya"], ["laku", "paku"], ["kura", "pura"], ["hati", "jati"],
-      ["suka", "duka"], ["padi", "nasi"], ["buka", "mata"], ["pagi", "hari"],
-      ["buku", "kuku"], ["batu", "kata"], ["mata", "rasa"], ["muda", "kuda"],
-      ["tali", "sari"], ["hati", "kita"], ["lagu", "malu"], ["jaga", "raja"]
-    ];
+    function bfsFarthestFrom(adj, src) {
+      const dist = new Map([[src, 0]]);
+      const q = [src];
+      let farNode = src;
+      let maxD = 0;
+      while (q.length) {
+        const u = q.shift();
+        const du = dist.get(u);
+        if (du > maxD) { maxD = du; farNode = u; }
+        for (const v of adj.get(u) || []) {
+          if (!dist.has(v)) {
+            dist.set(v, du + 1);
+            q.push(v);
+          }
+        }
+      }
+      return { dist, farNode, maxD };
+    }
 
-    const VERIFIED_PAIRS = RAW_PAIRS
-      .map(([start, target]) => ({ start, target, path: findShortestPath(start, target) }))
-      .filter(x => x.path && x.path.length >= 2);
+    // Cari pasangan kata nyata dengan Exact BFS sesuai tingkat kesulitan
+    function generatePairByDifficulty(diff, excludeStart = "") {
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
-    function pickPair(excludeStart = "") {
-      const pool = VERIFIED_PAIRS.filter(p => p.start !== excludeStart);
-      return (pool.length ? pool : VERIFIED_PAIRS)[Math.floor(Math.random() * (pool.length ? pool.length : VERIFIED_PAIRS.length))];
+      if (diff === "normal") {
+        const adj = ADJ_BY_LEN[4];
+        const candidates = KBBI_4.filter(w => w !== excludeStart && (adj.get(w)?.length || 0) >= 2);
+        for (let attempt = 0; attempt < 24; attempt++) {
+          const s = pick(candidates);
+          const { dist } = bfsFarthestFrom(adj, s);
+          const targets = [];
+          dist.forEach((d, w) => { if (d >= 4 && d <= 7) targets.push({ w, d }); });
+          if (targets.length) {
+            const t = pick(targets);
+            return { start: s, target: t.w, optimalSteps: t.d, wordLen: 4 };
+          }
+        }
+        return { start: "babi", target: "kami", optimalSteps: findShortestPath("babi", "kami")?.length - 1 || 3, wordLen: 4 };
+      }
+
+      if (diff === "sulit") {
+        const adj = ADJ_BY_LEN[5];
+        const seeds = KBBI_5.filter(w => w !== excludeStart && (adj.get(w)?.length || 0) >= 1 && (adj.get(w)?.length || 0) <= 3);
+        for (let attempt = 0; attempt < 30; attempt++) {
+          const s = pick(seeds);
+          const { dist } = bfsFarthestFrom(adj, s);
+          const targets = [];
+          dist.forEach((d, w) => { if (d >= 10 && d <= 19) targets.push({ w, d }); });
+          if (targets.length) {
+            const t = pick(targets);
+            return { start: s, target: t.w, optimalSteps: t.d, wordLen: 5 };
+          }
+        }
+        // fallback ke komponen 4 huruf jika diperlukan
+        const p4 = findShortestPath("padi", "gula");
+        return { start: "padi", target: "gula", optimalSteps: p4 ? p4.length - 1 : 4, wordLen: 4 };
+      }
+
+      // Ekstrem 20+ (WAJIB exact BFS >= 20 langkah pada kamus 5 huruf!)
+      const adj = ADJ_BY_LEN[5];
+      const leaves = KBBI_5.filter(w => (adj.get(w)?.length || 0) >= 1 && (adj.get(w)?.length || 0) <= 2);
+      const pool = leaves.length >= 20 ? leaves : KBBI_5.filter(w => (adj.get(w)?.length || 0) >= 1);
+
+      let best = { start: "bantu", target: "sulit", optimalSteps: 0, wordLen: 5 };
+      for (let attempt = 0; attempt < 40; attempt++) {
+        const s = pick(pool);
+        if (s === excludeStart) continue;
+        const r1 = bfsFarthestFrom(adj, s);
+        if (r1.maxD >= 20) {
+          const valid = [];
+          r1.dist.forEach((d, w) => { if (d >= 20) valid.push({ w, d }); });
+          const t = pick(valid);
+          return { start: s, target: t.w, optimalSteps: t.d, wordLen: 5 };
+        }
+        // Double BFS dari simpul terjauh untuk menemukan diameter komponen terbesar
+        const r2 = bfsFarthestFrom(adj, r1.farNode);
+        if (r2.maxD > best.optimalSteps) {
+          best = { start: r1.farNode, target: r2.farNode, optimalSteps: r2.maxD, wordLen: 5 };
+        }
+        if (r2.maxD >= 20) {
+          const valid = [];
+          r2.dist.forEach((d, w) => { if (d >= 20) valid.push({ w, d }); });
+          const t = pick(valid);
+          return { start: r1.farNode, target: t.w, optimalSteps: t.d, wordLen: 5 };
+        }
+      }
+      return best;
     }
 
     // =========================================================================
@@ -1429,7 +2839,7 @@
     };
 
     // =========================================================================
-    // STATE & LOCAL PROFILE
+    // STATE & LOCAL PROFILE / SESSION RESTORE
     // =========================================================================
     const EMOJIS = ["🐱", "🐻", "🐰", "🦊", "🐼", "🐸", "⭐", "🎧", "☕", "🎀"];
     const savedProfile = (() => {
@@ -1439,7 +2849,8 @@
     const state = {
       view: "lobby", // lobby | waiting | game
       netMode: "local", // local | online
-      gameMode: "barengan", // barengan | adu
+      gameMode: "barengan", // barengan | duel
+      difficulty: "ekstrem", // normal | sulit | ekstrem (DEFAULT!)
       myName: savedProfile?.name || "Pemain 1",
       myEmoji: savedProfile?.emoji || "🐱",
       p2LocalName: "Pemain 2",
@@ -1447,18 +2858,31 @@
       roomCode: "",
       myRole: "p1", // p1 | p2
       room: null,
-      // Local Adu Hemat tracking
-      localAduTurn: "p1",
-      localAduStartTs: 0,
-      localAduData: {
-        p1: { steps: 0, finishedAt: null, path: [] },
-        p2: { steps: 0, finishedAt: null, path: [] }
-      },
-      // Online Adu Hemat local start timer
-      onlineMyStartTs: 0
+      scores: [0, 0],
+      hintsUsed: 0
     };
 
     const $ = id => document.getElementById(id);
+
+    function saveSessionRoom(code, role) {
+      try {
+        sessionStorage.setItem("tk2p_lastRoom", JSON.stringify({ code, role }));
+        localStorage.setItem("tk2p_lastRoom", JSON.stringify({ code, role }));
+      } catch (_) {}
+    }
+
+    function clearSessionRoom() {
+      try {
+        sessionStorage.removeItem("tk2p_lastRoom");
+        localStorage.removeItem("tk2p_lastRoom");
+      } catch (_) {}
+    }
+
+    function loadSessionRoom() {
+      try {
+        return JSON.parse(sessionStorage.getItem("tk2p_lastRoom") || localStorage.getItem("tk2p_lastRoom") || "null");
+      } catch (_) { return null; }
+    }
 
     function showToast(msg) {
       const t = $("toast");
@@ -1614,29 +3038,35 @@
         roomUnsub();
         roomUnsub = null;
       }
+      clearSessionRoom();
       state.roomCode = "";
       state.room = null;
       $("winSheet").classList.remove("open");
       $("refSheet").classList.remove("open");
-      $("handoffSheet").classList.remove("open");
       showScreen("lobby");
     }
 
     // =========================================================================
-    // ROOM CREATION / JOINING (ONLINE)
+    // ROOM CREATION / JOINING (ONLINE - GANTIAN TIAP SUBMIT)
     // =========================================================================
-    function makeNewRoomObj(code, mode, p1Name, p1Emoji, p1Uid, pair) {
+    function makeNewRoomObj(code, mode, diff, p1Name, p1Emoji, p1Uid, pair) {
       return {
         code,
-        mode,
+        mode, // barengan | duel
+        difficulty: diff, // normal | sulit | ekstrem
+        wordLen: pair.wordLen,
         status: "waiting",
         startWord: pair.start,
         targetWord: pair.target,
-        optimalSteps: pair.path ? pair.path.length - 1 : 0,
-        p1: { uid: p1Uid, name: p1Name, emoji: p1Emoji, steps: 0, finishedAt: null, path: [pair.start] },
-        p2: { uid: null, name: "Pemain 2", emoji: "🐻", steps: 0, finishedAt: null, path: [pair.start] },
+        optimalSteps: pair.optimalSteps,
+        p1: { uid: p1Uid, name: p1Name, emoji: p1Emoji },
+        p2: { uid: null, name: "Pemain 2", emoji: "🐻" },
         turn: "p1",
         ladder: [{ word: pair.start, by: "start", ts: Date.now(), likedBy: [], viaRef: false }],
+        scores: [0, 0],
+        hintsUsed: 0,
+        winner: null,
+        typing: { p1: false, p2: false },
         pendingRef: null,
         round: 1,
         updatedAt: Date.now()
@@ -1653,24 +3083,24 @@
         }
         const data = snap.data();
         const prevRound = state.room?.round;
+        const prevTurn = state.room?.turn;
         state.room = data;
 
         if (prevRound && data.round !== prevRound) {
           $("winSheet").classList.remove("open");
           $("hintStrip").classList.remove("show");
           $("wordInput").value = "";
-          state.onlineMyStartTs = Date.now();
+        } else if (prevTurn && data.turn !== prevTurn && data.status === "playing") {
+          SFX.send();
         }
 
-        if (data.status === "waiting") {
+        if (data.status === "waiting" && state.myRole === "p1" && (data.ladder?.length || 1) === 1) {
+          // Biarkan P1 bisa langsung masuk ke game atau tetap di waiting room
           $("waitRoomCode").textContent = data.code;
           $("waitModeBarengan").classList.toggle("active", data.mode === "barengan");
-          $("waitModeAdu").classList.toggle("active", data.mode === "adu");
+          $("waitModeAdu").classList.toggle("active", data.mode === "duel");
           showScreen("waiting");
         } else {
-          if (state.view !== "game") {
-            state.onlineMyStartTs = Date.now();
-          }
           showScreen("game");
           renderGame();
         }
@@ -1690,8 +3120,8 @@
       showOnlineError("");
 
       const code = genRoomCode();
-      const pair = pickPair();
-      const roomObj = makeNewRoomObj(code, state.gameMode, state.myName, state.myEmoji, currentUser.uid, pair);
+      const pair = generatePairByDifficulty(state.difficulty);
+      const roomObj = makeNewRoomObj(code, state.gameMode, state.difficulty, state.myName, state.myEmoji, currentUser.uid, pair);
 
       try {
         $("createRoomBtn").disabled = true;
@@ -1699,6 +3129,7 @@
         state.netMode = "online";
         state.roomCode = code;
         state.myRole = "p1";
+        saveSessionRoom(code, "p1");
         subscribeToRoom(code);
       } catch (err) {
         showOnlineError(friendlyFirebaseError(err));
@@ -1735,16 +3166,15 @@
 
         if (data.p1?.uid === currentUser.uid) {
           state.myRole = "p1";
+          saveSessionRoom(code, "p1");
         } else {
           state.myRole = "p2";
+          saveSessionRoom(code, "p2");
           await updateDoc(ref, {
             p2: {
               uid: currentUser.uid,
               name: state.myName,
-              emoji: state.myEmoji,
-              steps: 0,
-              finishedAt: null,
-              path: [data.startWord]
+              emoji: state.myEmoji
             },
             status: "playing",
             updatedAt: Date.now()
@@ -1759,7 +3189,7 @@
     });
 
     // =========================================================================
-    // LOCAL 1 HP START
+    // LOCAL 1 HP START (GANTIAN TIAP SUBMIT)
     // =========================================================================
     $("startLocalBtn").addEventListener("click", () => {
       state.netMode = "local";
@@ -1767,16 +3197,10 @@
       state.p2LocalName = $("p2LocalNameInput").value.trim() || "Pemain 2";
       saveProfile();
 
-      const pair = pickPair();
+      const pair = generatePairByDifficulty(state.difficulty);
       state.myRole = "p1";
-      state.localAduTurn = "p1";
-      state.localAduStartTs = Date.now();
-      state.localAduData = {
-        p1: { steps: 0, finishedAt: null, path: [pair.start] },
-        p2: { steps: 0, finishedAt: null, path: [pair.start] }
-      };
-      state.room = makeNewRoomObj("LOKAL", state.gameMode, state.myName, state.myEmoji, "local-p1", pair);
-      state.room.p2 = { uid: "local-p2", name: state.p2LocalName, emoji: state.p2LocalEmoji, steps: 0, finishedAt: null, path: [pair.start] };
+      state.room = makeNewRoomObj("LOKAL", state.gameMode, state.difficulty, state.myName, state.myEmoji, "local-p1", pair);
+      state.room.p2 = { uid: "local-p2", name: state.p2LocalName, emoji: state.p2LocalEmoji };
       state.room.status = "playing";
       showScreen("game");
       renderGame();
@@ -1786,30 +3210,25 @@
     // GAME RENDERING
     // =========================================================================
     function getCurrentLadderWords() {
-      const r = state.room;
-      if (!r) return [];
-      if (r.mode === "barengan") {
-        return r.ladder || [];
-      }
-      // Adu Hemat
-      const role = state.netMode === "online" ? state.myRole : state.localAduTurn;
-      const pathArr = state.netMode === "online" ? (r[role]?.path || [r.startWord]) : (state.localAduData[role]?.path || [r.startWord]);
-      return pathArr.map((w, idx) => ({
-        word: w,
-        by: idx === 0 ? "start" : role,
-        likedBy: [],
-        viaRef: false
-      }));
+      return state.room?.ladder || [];
     }
 
     function getLastWord() {
       const list = getCurrentLadderWords();
-      return list.length ? list[list.length - 1].word : state.room.startWord;
+      return list.length ? list[list.length - 1].word : (state.room?.startWord || "");
+    }
+
+    function countMatchingLetters(word, target) {
+      let c = 0;
+      const n = Math.min(word.length, target.length);
+      for (let i = 0; i < n; i++) if (word[i] === target[i]) c++;
+      return c;
     }
 
     function renderGame() {
       const r = state.room;
       if (!r) return;
+      const wLen = r.wordLen || r.startWord.length;
 
       $("hdrAv1").textContent = r.p1.emoji;
       $("hdrAv2").textContent = r.p2.emoji;
@@ -1822,48 +3241,43 @@
       $("storyAv2").textContent = r.p2.emoji;
       $("storyName2").textContent = r.p2.name;
 
-      const activeTurnRole = r.mode === "barengan" ? r.turn : (state.netMode === "online" ? state.myRole : state.localAduTurn);
-      $("storyP1").classList.toggle("active", activeTurnRole === "p1");
-      $("storyP2").classList.toggle("active", activeTurnRole === "p2");
+      $("storyP1").classList.toggle("active", r.turn === "p1");
+      $("storyP2").classList.toggle("active", r.turn === "p2");
 
-      if (r.mode === "adu") {
-        const s1 = state.netMode === "online" ? (r.p1.steps || 0) : state.localAduData.p1.steps;
-        const s2 = state.netMode === "online" ? (r.p2.steps || 0) : state.localAduData.p2.steps;
-        $("storyBadge1").textContent = s1;
-        $("storyBadge2").textContent = s2;
-        $("storyBadge1").classList.add("show");
-        $("storyBadge2").classList.add("show");
-      } else {
-        $("storyBadge1").classList.remove("show");
-        $("storyBadge2").classList.remove("show");
-      }
+      const sc = r.scores || [0, 0];
+      $("storyBadge1").textContent = sc[0] || 0;
+      $("storyBadge2").textContent = sc[1] || 0;
+      $("storyBadge1").classList.toggle("show", r.mode === "duel");
+      $("storyBadge2").classList.toggle("show", r.mode === "duel");
 
-      $("stripModeLabel").textContent = r.mode === "barengan" ? "Barengan" : "Adu Hemat";
-      $("stripRoundLabel").textContent = `Ronde ${r.round || 1}`;
+      $("stripModeLabel").textContent = r.mode === "duel" ? "Duel (Gantian)" : "Barengan (Gantian)";
+      $("stripScoreLabel").textContent = r.mode === "duel"
+        ? `Skor: ${sc[0]}–${sc[1]} • R${r.round || 1}`
+        : `${r.difficulty === "ekstrem" ? "Ekstrem 20+" : r.difficulty === "sulit" ? "Sulit" : "Normal"} • R${r.round || 1}`;
 
       $("startWordTag").textContent = r.startWord.toUpperCase();
       $("targetWordTag").textContent = r.targetWord.toUpperCase();
-      const opt = r.optimalSteps || (findShortestPath(r.startWord, r.targetWord)?.length - 1) || "?";
-      $("optimalStepsTag").innerHTML = `Optimal: <strong>${opt}</strong> langkah`;
-
       const words = getCurrentLadderWords();
-      const mySteps = Math.max(0, words.length - 1);
-      $("currentStepsTag").innerHTML = `Langkah: <strong>${mySteps}</strong>`;
+      const steps = Math.max(0, words.length - 1);
+      const lastW = getLastWord();
+      const matchCnt = countMatchingLetters(lastW, r.targetWord);
 
-      // Opponent bar for Online Adu Hemat
+      $("optimalStepsTag").innerHTML = `Min. Optimal: <strong>${r.optimalSteps || "?"}</strong>`;
+      $("currentStepsTag").innerHTML = `Langkah: <strong>${steps}</strong> • Cocok: <strong>${matchCnt}/${wLen}</strong>`;
+
+      // Opponent waiting bar for Online
       const oppBar = $("oppBar");
-      if (r.mode === "adu" && state.netMode === "online") {
-        const oppRole = state.myRole === "p1" ? "p2" : "p1";
-        const opp = r[oppRole];
+      if (state.netMode === "online" && !r.p2?.uid) {
         oppBar.classList.add("show");
-        $("oppBarText").textContent = `${opp.name}: ${opp.steps || 0} langkah`;
-        $("oppBarState").textContent = opp.finishedAt ? "Selesai!" : "Sedang main";
+        $("oppBarText").textContent = `Kode Room: ${r.code} • Menunggu Pemain 2`;
+        $("oppBarState").textContent = "Salin Link";
       } else {
         oppBar.classList.remove("show");
       }
 
       // Render bubbles
       const feed = $("chatFeed");
+      const wasNearBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 90;
       feed.innerHTML = "";
       words.forEach((item, idx) => {
         const prevWord = idx > 0 ? words[idx - 1].word : "";
@@ -1893,7 +3307,7 @@
 
         const ltrWrap = document.createElement("div");
         ltrWrap.className = "word-letters";
-        for (let i = 0; i < 4; i++) {
+        for (let i = 0; i < item.word.length; i++) {
           const sp = document.createElement("span");
           sp.className = "ltr" + (i === changedIdx ? " changed" : "");
           sp.textContent = item.word[i].toUpperCase();
@@ -1916,7 +3330,7 @@
           bubble.appendChild(hp);
         }
 
-        if (idx > 0 && r.mode === "barengan") {
+        if (idx > 0) {
           let lastTap = 0;
           bubble.addEventListener("click", () => {
             const now = Date.now();
@@ -1942,24 +3356,30 @@
       goal.className = "goal-pill";
       goal.innerHTML = `Target: <strong>${r.targetWord.toUpperCase()}</strong>`;
       feed.appendChild(goal);
-      feed.scrollTop = feed.scrollHeight;
+      if (wasNearBottom || steps <= 1) feed.scrollTop = feed.scrollHeight;
 
-      // Composer state
-      const myFinished = r.mode === "adu" && state.netMode === "online" && Boolean(r[state.myRole]?.finishedAt);
-      const isMyTurnNow = r.mode === "barengan"
-        ? (state.netMode === "local" || r.turn === state.myRole)
-        : !myFinished;
+      // Typing indicator real-time
+      const oppRole = state.myRole === "p1" ? "p2" : "p1";
+      const oppTyping = state.netMode === "online" && Boolean(r.typing?.[oppRole]) && r.turn === oppRole && r.status === "playing";
+      $("typingRow").classList.toggle("show", oppTyping);
+      if (oppTyping) {
+        $("typingAv").textContent = r[oppRole].emoji;
+        $("typingName").textContent = r[oppRole].name;
+      }
+
+      // Composer state (Ketat ganti-gantian tiap submit!)
+      const isMyTurnNow = state.netMode === "local" || r.turn === state.myRole;
       const locked = !isMyTurnNow || Boolean(r.pendingRef) || r.status === "finished";
 
+      $("wordInput").maxLength = wLen;
       $("wordInput").disabled = locked;
       $("sendBtn").disabled = locked;
-      if (myFinished && r.status !== "finished") {
-        $("wordInput").placeholder = "Menunggu lawan selesai...";
-      } else if (!isMyTurnNow && r.status !== "finished") {
+      $("quickHintBtn").disabled = locked;
+      if (!isMyTurnNow && r.status !== "finished") {
         const who = r.turn === "p1" ? r.p1.name : r.p2.name;
-        $("wordInput").placeholder = `Menunggu giliran ${who}...`;
+        $("wordInput").placeholder = `Menunggu ${who}...`;
       } else {
-        $("wordInput").placeholder = `Ganti 1 huruf dari ${getLastWord().toUpperCase()}...`;
+        $("wordInput").placeholder = `Ubah 1 huruf dari ${lastW.toUpperCase()}...`;
       }
       updateDiffHint();
 
@@ -1967,10 +3387,11 @@
       if (r.pendingRef && r.pendingRef.status === "pending") {
         const pr = r.pendingRef;
         $("refWordPill").textContent = pr.word.toUpperCase();
+        $("refKbbiLink").href = `https://kbbi.kemdikbud.go.id/entri/${encodeURIComponent(pr.word.toLowerCase())}`;
         const isJudge = state.netMode === "local" || pr.by !== state.myRole;
         const submitterName = pr.by === "p1" ? r.p1.name : r.p2.name;
         $("refText").textContent = isJudge
-          ? `Kata "${pr.word.toUpperCase()}" diajukan oleh ${submitterName} (belum ada di kamus mini). Ada di KBBI?`
+          ? `Kata "${pr.word.toUpperCase()}" diajukan oleh ${submitterName}. Apakah ada di KBBI?`
           : `Menunggu konfirmasi lawan untuk "${pr.word.toUpperCase()}"...`;
         $("refActions").style.display = isJudge ? "grid" : "none";
         $("refSheet").classList.add("open");
@@ -1978,7 +3399,12 @@
         $("refSheet").classList.remove("open");
       }
 
-      // Finished state modal
+      // Sync difficulty buttons in win modal
+      ["winDiffNormalBtn", "winDiffSulitBtn", "winDiffEkstremBtn"].forEach(id => $(id).classList.remove("active"));
+      if (r.difficulty === "normal") $("winDiffNormalBtn").classList.add("active");
+      else if (r.difficulty === "sulit") $("winDiffSulitBtn").classList.add("active");
+      else $("winDiffEkstremBtn").classList.add("active");
+
       if (r.status === "finished") {
         openWinModal();
       }
@@ -1986,25 +3412,32 @@
 
     function updateDiffHint() {
       const el = $("diffHint");
+      const r = state.room;
+      if (!r) return;
+      const wLen = r.wordLen || r.startWord.length;
       const val = $("wordInput").value.trim().toLowerCase();
       if (!val) {
         el.className = "diff-hint";
-        el.textContent = "Ganti tepat 1 huruf • Double-tap bubble untuk ❤️";
+        const turnName = r.turn === "p1" ? r.p1.name : r.p2.name;
+        el.textContent = (state.netMode === "online" && r.turn !== state.myRole)
+          ? `Menunggu giliran ${turnName}...`
+          : `Giliran ${state.netMode === "online" ? "kamu" : turnName} • Ubah 1 huruf (${wLen} huruf)`;
         return;
       }
-      if (val.length < 4) {
+      if (val.length < wLen) {
         el.className = "diff-hint";
-        el.textContent = `${val.length}/4 huruf`;
+        el.textContent = `${val.length}/${wLen} huruf`;
         return;
       }
       const last = getLastWord();
       const d = diffCount(last, val);
+      const dict = DICT_BY_LEN[wLen] || DICT_BY_LEN[5];
       if (d === 0) {
         el.className = "diff-hint err";
-        el.textContent = "Sama! Ganti 1 huruf";
+        el.textContent = "Sama! Ganti tepat 1 huruf";
       } else if (d === 1) {
         el.className = "diff-hint ok";
-        el.textContent = KBBI_SET.has(val) ? "Siap kirim! (1 huruf beda)" : "1 huruf beda (ajukan ke Wasit)";
+        el.textContent = dict.has(val) ? "Siap kirim! (1 huruf beda)" : "1 huruf beda (ajukan ke Wasit)";
       } else {
         el.className = "diff-hint err";
         el.textContent = `${d} huruf beda (harus 1 huruf)`;
@@ -2013,7 +3446,7 @@
 
     function toggleReaction(idx, bubbleEl) {
       const r = state.room;
-      if (!r || r.mode !== "barengan") return;
+      if (!r) return;
       const item = r.ladder[idx];
       if (!item) return;
       const meKey = state.netMode === "online" ? state.myRole : "local";
@@ -2040,159 +3473,83 @@
       $("wordInput").value = "";
       $("hintStrip").classList.remove("show");
 
-      if (r.mode === "barengan") {
-        const nextLadder = [...r.ladder, { word, by: byRole, ts: Date.now(), likedBy: [], viaRef }];
-        const nextTurn = byRole === "p1" ? "p2" : "p1";
-        const won = word === r.targetWord;
-        r.ladder = nextLadder;
-        r.turn = nextTurn;
-        r.pendingRef = null;
-        if (won) {
-          r.status = "finished";
-          SFX.win();
-          launchConfetti();
-        }
-        renderGame();
-        if (state.netMode === "online") {
-          updateRoom({ ladder: nextLadder, turn: nextTurn, pendingRef: null, status: r.status });
-        }
-        return;
+      const nextLadder = [...r.ladder, { word, by: byRole, ts: Date.now(), likedBy: [], viaRef }];
+      const nextTurn = byRole === "p1" ? "p2" : "p1";
+      const won = word === r.targetWord;
+      const nextScores = [...(r.scores || [0, 0])];
+      if (won && r.mode === "duel") {
+        nextScores[byRole === "p1" ? 0 : 1]++;
       }
 
-      // Adu Hemat
-      if (state.netMode === "local") {
-        const d = state.localAduData[byRole];
-        d.path.push(word);
-        d.steps = d.path.length - 1;
-        r.pendingRef = null;
-
-        if (word === r.targetWord) {
-          d.finishedAt = Date.now() - state.localAduStartTs;
-          if (byRole === "p1") {
-            $("handoffTitle").textContent = `${r.p1.name} selesai: ${d.steps} langkah!`;
-            $("handoffDesc").textContent = `Serahkan HP ke ${r.p2.name} untuk menyelesaikan ${r.startWord.toUpperCase()} → ${r.targetWord.toUpperCase()}.`;
-            $("handoffSheet").classList.add("open");
-            return;
-          } else {
-            r.p1 = { ...r.p1, ...state.localAduData.p1 };
-            r.p2 = { ...r.p2, ...state.localAduData.p2 };
-            r.status = "finished";
-            SFX.win();
-            launchConfetti();
-          }
-        }
-        renderGame();
-      } else {
-        const mine = { ...r[byRole] };
-        const nextPath = [...(mine.path || [r.startWord]), word];
-        mine.path = nextPath;
-        mine.steps = nextPath.length - 1;
-        if (word === r.targetWord) {
-          mine.finishedAt = Date.now() - state.onlineMyStartTs;
-        }
-        const otherRole = byRole === "p1" ? "p2" : "p1";
-        const bothDone = Boolean(mine.finishedAt && r[otherRole]?.finishedAt);
-        r[byRole] = mine;
-        r.pendingRef = null;
-        if (bothDone) {
-          r.status = "finished";
-          SFX.win();
-          launchConfetti();
-        }
-        renderGame();
-        updateRoom({ [byRole]: mine, pendingRef: null, status: r.status });
+      r.ladder = nextLadder;
+      r.turn = nextTurn;
+      r.pendingRef = null;
+      r.scores = nextScores;
+      if (won) {
+        r.status = "finished";
+        r.winner = byRole;
+        SFX.win();
+        launchConfetti();
+      }
+      renderGame();
+      if (state.netMode === "online") {
+        updateRoom({
+          ladder: nextLadder,
+          turn: nextTurn,
+          pendingRef: null,
+          scores: nextScores,
+          status: r.status,
+          winner: r.winner,
+          [`typing.${byRole}`]: false
+        });
       }
     }
 
     function openWinModal() {
       const r = state.room;
       if (!r) return;
-      const optPath = findShortestPath(r.startWord, r.targetWord);
-      const optText = optPath ? `Optimal (${optPath.length - 1} langkah): ${optPath.map(w => w.toUpperCase()).join(" → ")}` : "";
+      const steps = Math.max(0, (r.ladder?.length || 1) - 1);
+      const opt = r.optimalSteps || 1;
+      const eff = Math.min(100, Math.round((opt / Math.max(1, steps)) * 100));
+      const winName = r.winner === "p2" ? r.p2.name : r.p1.name;
 
-      if (r.mode === "barengan") {
-        const steps = Math.max(0, (r.ladder?.length || 1) - 1);
-        $("winTitle").textContent = "Ronde Selesai! 🎉";
-        $("winSub").textContent = `${r.startWord.toUpperCase()} → ${r.targetWord.toUpperCase()} dalam ${steps} langkah.`;
-        $("winCompare").style.display = "none";
-        $("winPathBox").innerHTML =
-          `<div>${r.ladder.map(x => x.word.toUpperCase()).join(" → ")}</div>` +
-          (optText ? `<div style="margin-top:6px; color:var(--pink);">${optText}</div>` : "");
-      } else {
-        const p1 = r.p1;
-        const p2 = r.p2;
-        let title = "Hasil Seri!";
-        if (p1.steps < p2.steps) title = `${p1.name} Menang! 🎉`;
-        else if (p2.steps < p1.steps) title = `${p2.name} Menang! 🎉`;
-        else if ((p1.finishedAt || 0) < (p2.finishedAt || 0)) title = `${p1.name} Menang (Lebih Cepat)!`;
-        else if ((p2.finishedAt || 0) < (p1.finishedAt || 0)) title = `${p2.name} Menang (Lebih Cepat)!`;
-
-        $("winTitle").textContent = title;
-        $("winSub").textContent = `${r.startWord.toUpperCase()} → ${r.targetWord.toUpperCase()}`;
-        const cmp = $("winCompare");
-        cmp.style.display = "grid";
-        cmp.innerHTML = `
-          <div class="cmp-box">
-            <span>${p1.emoji} ${p1.name}</span>
-            <strong>${p1.steps}</strong>
-            <span>langkah</span>
-            <div class="cmp-path">${(p1.path || []).map(w => w.toUpperCase()).join(" → ")}</div>
-          </div>
-          <div class="cmp-box">
-            <span>${p2.emoji} ${p2.name}</span>
-            <strong>${p2.steps}</strong>
-            <span>langkah</span>
-            <div class="cmp-path">${(p2.path || []).map(w => w.toUpperCase()).join(" → ")}</div>
-          </div>
-        `;
-        $("winPathBox").textContent = optText;
-      }
+      $("winTitle").textContent = r.mode === "duel" ? `${winName} Menang! 🎉` : "Ronde Selesai! 🎉";
+      $("winSub").textContent = `${r.startWord.toUpperCase()} → ${r.targetWord.toUpperCase()} • ${steps} langkah (Optimal: ${opt}) • Efisiensi ${eff}% • Hint: ${r.hintsUsed || 0}`;
+      $("winCompare").style.display = "none";
+      $("winPathBox").textContent = (r.ladder || []).map(x => x.word.toUpperCase()).join(" → ");
       $("winSheet").classList.add("open");
     }
 
-    function startNextRound() {
+    function startNextRound(forceDiff = null) {
       const r = state.room;
       if (!r) return;
-      const pair = pickPair(r.startWord);
+      const diff = forceDiff || r.difficulty || state.difficulty;
+      state.difficulty = diff;
+      const pair = generatePairByDifficulty(diff, r.startWord);
       const nextRound = (r.round || 1) + 1;
       const firstTurn = nextRound % 2 === 1 ? "p1" : "p2";
       $("winSheet").classList.remove("open");
       $("hintStrip").classList.remove("show");
       $("wordInput").value = "";
 
-      if (state.netMode === "local") {
-        state.localAduTurn = "p1";
-        state.localAduStartTs = Date.now();
-        state.localAduData = {
-          p1: { steps: 0, finishedAt: null, path: [pair.start] },
-          p2: { steps: 0, finishedAt: null, path: [pair.start] }
-        };
-        r.startWord = pair.start;
-        r.targetWord = pair.target;
-        r.optimalSteps = pair.path ? pair.path.length - 1 : 0;
-        r.turn = firstTurn;
-        r.round = nextRound;
-        r.status = "playing";
-        r.pendingRef = null;
-        r.ladder = [{ word: pair.start, by: "start", ts: Date.now(), likedBy: [], viaRef: false }];
-        r.p1 = { ...r.p1, steps: 0, finishedAt: null, path: [pair.start] };
-        r.p2 = { ...r.p2, steps: 0, finishedAt: null, path: [pair.start] };
-        renderGame();
-      } else {
-        state.onlineMyStartTs = Date.now();
-        updateRoom({
-          startWord: pair.start,
-          targetWord: pair.target,
-          optimalSteps: pair.path ? pair.path.length - 1 : 0,
-          turn: firstTurn,
-          round: nextRound,
-          status: "playing",
-          pendingRef: null,
-          ladder: [{ word: pair.start, by: "start", ts: Date.now(), likedBy: [], viaRef: false }],
-          p1: { ...r.p1, steps: 0, finishedAt: null, path: [pair.start] },
-          p2: { ...r.p2, steps: 0, finishedAt: null, path: [pair.start] }
-        });
-      }
+      const patch = {
+        difficulty: diff,
+        wordLen: pair.wordLen,
+        startWord: pair.start,
+        targetWord: pair.target,
+        optimalSteps: pair.optimalSteps,
+        turn: firstTurn,
+        round: nextRound,
+        status: "playing",
+        winner: null,
+        hintsUsed: 0,
+        pendingRef: null,
+        typing: { p1: false, p2: false },
+        ladder: [{ word: pair.start, by: "start", ts: Date.now(), likedBy: [], viaRef: false }]
+      };
+      Object.assign(r, patch);
+      renderGame();
+      if (state.netMode === "online") updateRoom(patch);
     }
 
     // =========================================================================
@@ -2232,25 +3589,82 @@
     function setGameMode(m) {
       state.gameMode = m;
       $("gameModeBarengan").classList.toggle("active", m === "barengan");
-      $("gameModeAdu").classList.toggle("active", m === "adu");
+      $("gameModeDuel").classList.toggle("active", m === "duel");
       $("gameModeDesc").textContent = m === "barengan"
-        ? "Estafet bergantian di satu tangga sampai ke kata target."
-        : "Balapan mencari langkah paling hemat di pasangan kata yang sama.";
+        ? "1 tangga bersama, wajib ganti giliran setiap 1 kata sah sampai target."
+        : "1 tangga bersama & gantian tiap submit; yang mendarat di kata target menang (+1)!";
     }
     $("gameModeBarengan").addEventListener("click", () => setGameMode("barengan"));
-    $("gameModeAdu").addEventListener("click", () => setGameMode("adu"));
+    $("gameModeDuel").addEventListener("click", () => setGameMode("duel"));
+
+    function setDifficulty(d) {
+      state.difficulty = d;
+      $("diffNormalBtn").classList.toggle("active", d === "normal");
+      $("diffSulitBtn").classList.toggle("active", d === "sulit");
+      $("diffEkstremBtn").classList.toggle("active", d === "ekstrem");
+      if (d === "normal") {
+        $("diffBadge").textContent = "4 huruf • 4–7";
+        $("diffDesc").textContent = "Kata 4 huruf KBBI, santai untuk pemanasan (4–7 langkah).";
+      } else if (d === "sulit") {
+        $("diffBadge").textContent = "5 huruf • 10–19";
+        $("diffDesc").textContent = "Kata 5 huruf KBBI dengan jalur optimal 10–19 langkah.";
+      } else {
+        $("diffBadge").textContent = "5 huruf • 20+";
+        $("diffDesc").textContent = "Kata 5 huruf KBBI dengan jalur terpendek BFS minimal 20 langkah.";
+      }
+    }
+    $("diffNormalBtn").addEventListener("click", () => setDifficulty("normal"));
+    $("diffSulitBtn").addEventListener("click", () => setDifficulty("sulit"));
+    $("diffEkstremBtn").addEventListener("click", () => setDifficulty("ekstrem"));
+
+    $("winDiffNormalBtn").addEventListener("click", () => startNextRound("normal"));
+    $("winDiffSulitBtn").addEventListener("click", () => startNextRound("sulit"));
+    $("winDiffEkstremBtn").addEventListener("click", () => startNextRound("ekstrem"));
 
     $("waitModeBarengan").addEventListener("click", () => { if (state.myRole === "p1") updateRoom({ mode: "barengan" }); });
-    $("waitModeAdu").addEventListener("click", () => { if (state.myRole === "p1") updateRoom({ mode: "adu" }); });
+    $("waitModeAdu").addEventListener("click", () => { if (state.myRole === "p1") updateRoom({ mode: "duel" }); });
 
     $("waitCopyCodeBtn").addEventListener("click", () => { copyText(state.roomCode); showToast("Kode room disalin!"); });
-    $("waitCopyLinkBtn").addEventListener("click", () => { copyText(shareUrl(state.roomCode)); showToast("Link undangan disalin!"); });
+    $("waitCopyLinkBtn").addEventListener("click", () => {
+      const url = shareUrl(state.roomCode);
+      if (navigator.share) {
+        navigator.share({ title: "Tangga Kata 2P", text: `Gabung room ${state.roomCode}!`, url }).catch(() => copyText(url));
+      } else {
+        copyText(url);
+        showToast("Link undangan disalin!");
+      }
+    });
     $("hdrCopyLinkBtn").addEventListener("click", () => { copyText(shareUrl(state.roomCode)); showToast("Link room disalin!"); });
+    $("oppBar").addEventListener("click", () => {
+      if (state.netMode === "online" && state.roomCode) {
+        copyText(shareUrl(state.roomCode));
+        showToast("Link room disalin!");
+      }
+    });
 
     $("waitBackBtn").addEventListener("click", leaveRoomCleanup);
     $("waitLeaveBtn").addEventListener("click", leaveRoomCleanup);
     $("gameBackBtn").addEventListener("click", leaveRoomCleanup);
-    $("winLobbyBtn").addEventListener("click", leaveRoomCleanup);
+    $("winShareBtn").addEventListener("click", () => {
+      const r = state.room;
+      if (!r) return;
+      const steps = Math.max(0, (r.ladder?.length || 1) - 1);
+      const txt = `Tangga Kata 2P (${r.startWord.toUpperCase()} → ${r.targetWord.toUpperCase()})\n${steps} langkah (Optimal BFS: ${r.optimalSteps})\n` +
+        (r.ladder || []).map(x => x.word.toUpperCase()).join(" → ");
+      copyText(txt);
+      showToast("Rekor tangga disalin!");
+    });
+
+    // Scroll to bottom button logic
+    $("chatFeed").addEventListener("scroll", () => {
+      const f = $("chatFeed");
+      const distBottom = f.scrollHeight - f.scrollTop - f.clientHeight;
+      $("scrollDownBtn").classList.toggle("show", distBottom > 120);
+    });
+    $("scrollDownBtn").addEventListener("click", () => {
+      const f = $("chatFeed");
+      f.scrollTop = f.scrollHeight;
+    });
 
     ["lobbySoundBtn", "hdrSoundBtn"].forEach(id => {
       $(id).addEventListener("click", () => {
@@ -2261,9 +3675,11 @@
     });
 
     function showHint() {
-      if (!state.room) return;
+      const r = state.room;
+      if (!r) return;
+      if (state.netMode === "online" && r.turn !== state.myRole) return;
       const cur = getLastWord();
-      const path = findShortestPath(cur, state.room.targetWord);
+      const path = findShortestPath(cur, r.targetWord);
       const hs = $("hintStrip");
       if (!path || path.length < 2) {
         hs.textContent = "Petunjuk BFS tidak menemukan jalur dari kata ini.";
@@ -2271,17 +3687,33 @@
         const nxt = path[1];
         const idx = diffPositions(cur, nxt)[0];
         hs.textContent = `💡 Ganti huruf ke-${idx + 1} → "${nxt.toUpperCase()}" (${path.length - 1} langkah lagi)`;
+        r.hintsUsed = (r.hintsUsed || 0) + 1;
+        if (state.netMode === "online") updateRoom({ hintsUsed: r.hintsUsed });
       }
       hs.classList.add("show");
     }
     $("hdrHintBtn").addEventListener("click", showHint);
     $("quickHintBtn").addEventListener("click", showHint);
-    $("hdrNewBtn").addEventListener("click", startNextRound);
-    $("winAgainBtn").addEventListener("click", startNextRound);
+    $("hdrNewBtn").addEventListener("click", () => startNextRound());
+    $("winAgainBtn").addEventListener("click", () => startNextRound());
 
     $("wordInput").addEventListener("input", e => {
       e.target.value = e.target.value.replace(/[^a-zA-Z]/g, "").toUpperCase();
       updateDiffHint();
+      // Throttled typing indicator
+      if (state.netMode === "online" && state.room && state.room.turn === state.myRole) {
+        const now = Date.now();
+        if (now - lastTypingSent > 800) {
+          lastTypingSent = now;
+          updateRoom({ [`typing.${state.myRole}`]: e.target.value.length > 0 });
+        }
+        clearTimeout(typingTimer);
+        typingTimer = setTimeout(() => {
+          if (state.netMode === "online" && state.room) {
+            updateRoom({ [`typing.${state.myRole}`]: false });
+          }
+        }, 1800);
+      }
     });
 
     $("wordForm").addEventListener("submit", e => {
@@ -2289,16 +3721,18 @@
       const r = state.room;
       if (!r || r.status === "finished" || r.pendingRef) return;
 
-      const byRole = r.mode === "barengan" ? r.turn : (state.netMode === "online" ? state.myRole : state.localAduTurn);
-      if (state.netMode === "online" && r.mode === "barengan" && r.turn !== state.myRole) return;
+      const byRole = r.turn;
+      if (state.netMode === "online" && r.turn !== state.myRole) return;
 
+      const wLen = r.wordLen || r.startWord.length;
+      const dict = DICT_BY_LEN[wLen] || DICT_BY_LEN[5];
       const word = $("wordInput").value.trim().toLowerCase();
       const prev = getLastWord();
       const wordsArr = getCurrentLadderWords().map(x => x.word);
 
-      if (word.length !== 4) {
+      if (word.length !== wLen) {
         SFX.err();
-        showToast("Harus 4 huruf!");
+        showToast(`Harus ${wLen} huruf!`);
         $("wordForm").classList.add("shake");
         setTimeout(() => $("wordForm").classList.remove("shake"), 320);
         return;
@@ -2316,7 +3750,7 @@
         return;
       }
 
-      if (KBBI_SET.has(word)) {
+      if (dict.has(word)) {
         commitWord(word, byRole, false);
       } else {
         const refObj = { word, by: byRole, reason: "not_in_dict", prevWord: prev, status: "pending" };
@@ -2329,7 +3763,8 @@
     $("refApproveBtn").addEventListener("click", () => {
       const pr = state.room?.pendingRef;
       if (!pr) return;
-      KBBI_SET.add(pr.word);
+      const wLen = pr.word.length;
+      if (DICT_BY_LEN[wLen]) DICT_BY_LEN[wLen].add(pr.word);
       commitWord(pr.word, pr.by, true);
     });
 
@@ -2342,15 +3777,8 @@
       if (state.netMode === "online") updateRoom({ pendingRef: null });
     });
 
-    $("handoffStartBtn").addEventListener("click", () => {
-      $("handoffSheet").classList.remove("open");
-      state.localAduTurn = "p2";
-      state.localAduStartTs = Date.now();
-      renderGame();
-    });
-
     // =========================================================================
-    // STARTUP: CHECK ?room=KODE & INIT FIREBASE AUTH
+    // STARTUP: CHECK ?room=KODE, RESTORE SESSION, & INIT FIREBASE AUTH
     // =========================================================================
     const urlParams = new URLSearchParams(window.location.search);
     const paramRoom = (urlParams.get("room") || "").trim().toUpperCase();
@@ -2359,7 +3787,17 @@
       $("joinCodeInput").value = paramRoom;
     }
 
-    initAuth();
+    initAuth().then(() => {
+      if (!paramRoom && firebaseReady) {
+        const saved = loadSessionRoom();
+        if (saved?.code && saved?.role) {
+          state.netMode = "online";
+          state.roomCode = saved.code;
+          state.myRole = saved.role;
+          subscribeToRoom(saved.code);
+        }
+      }
+    });
   </script>
 </body>
 </html>

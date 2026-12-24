@@ -1,0 +1,2365 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Tangga Kata 2P</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --outer-bg: #fceef3;
+      --bg: #fff5f8;
+      --surface: #ffffff;
+      --surface-soft: #fff0f5;
+      --border: #fce4ec;
+      --border-strong: #f8bbd0;
+      --text: #3b1f2e;
+      --text-muted: #9d6b80;
+      --pink: #db2777;
+      --pink-bright: #ec4899;
+      --pink-light: #f472b6;
+      --pink-soft: #ffe4ee;
+      --grad: linear-gradient(135deg, #ec4899 0%, #f472b6 55%, #db2777 100%);
+      --grad-ring: linear-gradient(45deg, #f9a8d4 0%, #ec4899 50%, #db2777 100%);
+      --green: #16a34a;
+      --red: #dc2626;
+      --amber: #d97706;
+      --shadow-phone: 0 24px 60px -16px rgba(219, 39, 119, 0.22), 0 4px 18px rgba(59, 31, 46, 0.06);
+      --shadow-card: 0 6px 20px -10px rgba(219, 39, 119, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: var(--outer-bg);
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      height: 100dvh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (min-width: 500px) {
+      body {
+        align-items: center;
+        padding: 16px 0;
+      }
+      .app {
+        height: min(100dvh - 32px, 860px);
+        border-radius: 28px;
+        box-shadow: var(--shadow-phone);
+        border: 1px solid var(--border);
+      }
+    }
+
+    /* Animations */
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(10px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes letterPop {
+      0% { transform: scale(0.8); }
+      60% { transform: scale(1.16); }
+      100% { transform: scale(1); }
+    }
+    @keyframes floatHeart {
+      0% { transform: translate(-50%, -40%) scale(0.5); opacity: 0; }
+      25% { transform: translate(-50%, -90%) scale(1.3); opacity: 1; }
+      100% { transform: translate(-50%, -180%) scale(1); opacity: 0; }
+    }
+    @keyframes fallDown {
+      to { transform: translateY(105vh) rotate(360deg); opacity: 0.1; }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    .shake { animation: shake 0.3s ease; }
+
+    .particles-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 90;
+    }
+    .particle {
+      position: absolute;
+      top: -24px;
+      animation: fallDown linear forwards;
+    }
+    .float-heart {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      font-size: 24px;
+      pointer-events: none;
+      animation: floatHeart 0.75s ease forwards;
+      z-index: 15;
+    }
+
+    /* Generic Views */
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .screen.hidden {
+      display: none !important;
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      gap: 8px;
+    }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: var(--grad);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(219, 39, 119, 0.28);
+    }
+    .brand-icon svg { width: 19px; height: 19px; }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--amber);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot.ok { background: var(--green); }
+    .dot.err { background: var(--red); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .icon-btn:hover { background: var(--surface-soft); }
+    .icon-btn:active { transform: scale(0.92); }
+    .icon-btn svg { width: 19px; height: 19px; }
+
+    /* Lobby Scroll Area */
+    .lobby-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .lobby-body::-webkit-scrollbar { width: 4px; }
+    .lobby-body::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .card-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .profile-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .avatar-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      border: 2px solid var(--border-strong);
+      background: var(--surface-soft);
+      font-size: 22px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .text-input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .text-input:focus {
+      border-color: var(--pink-bright);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.14);
+    }
+    .code-input {
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      text-align: center;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .emoji-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .emoji-strip::-webkit-scrollbar { height: 0; }
+    .emoji-chip {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .emoji-chip.active {
+      border-color: var(--pink);
+      background: var(--pink-soft);
+    }
+
+    .seg-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--pink-soft);
+      padding: 4px;
+      border-radius: 999px;
+      gap: 4px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 9px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--pink);
+      box-shadow: 0 3px 10px rgba(219, 39, 119, 0.15);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 14px;
+      background: var(--grad);
+      color: #fff;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px -6px rgba(219, 39, 119, 0.45);
+      transition: transform 0.12s, opacity 0.15s;
+    }
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 14px;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .btn-secondary:active { transform: scale(0.97); }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .join-row {
+      display: flex;
+      gap: 8px;
+    }
+    .join-row .text-input {
+      flex: 1;
+    }
+    .join-row .btn-secondary {
+      width: auto;
+      padding: 0 18px;
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .badge.ok { color: var(--green); background: #f0fdf4; border-color: #bbf7d0; }
+    .badge.err { color: var(--red); background: #fef2f2; border-color: #fecaca; }
+
+    .notice {
+      font-size: 12px;
+      line-height: 1.45;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px dashed var(--border-strong);
+      color: var(--text);
+      display: none;
+    }
+    .notice.show { display: block; }
+    .notice.err {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: var(--red);
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Waiting Room Card */
+    .wait-code {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      text-align: center;
+      color: var(--pink);
+      background: var(--surface-soft);
+      border: 2px dashed var(--border-strong);
+      border-radius: 18px;
+      padding: 14px 10px;
+      padding-left: 18px;
+      user-select: all;
+    }
+
+    /* Game Screen */
+    .stack-avatars {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .stack-av {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 2px solid #fff;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      box-shadow: 0 2px 6px rgba(59, 31, 46, 0.12);
+    }
+    .stack-av:last-child { margin-left: -10px; }
+
+    .stories-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      gap: 10px;
+    }
+    .story-list {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .story-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      position: relative;
+    }
+    .story-ring {
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      padding: 2.5px;
+      background: var(--border);
+      display: grid;
+      place-items: center;
+      transition: all 0.2s ease;
+    }
+    .story-item.active .story-ring {
+      background: var(--grad-ring);
+      box-shadow: 0 4px 12px rgba(219, 39, 119, 0.28);
+      transform: scale(1.04);
+    }
+    .story-face {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 2px solid #fff;
+      display: grid;
+      place-items: center;
+      font-size: 21px;
+    }
+    .story-badge {
+      position: absolute;
+      top: -3px;
+      right: -6px;
+      background: var(--pink);
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1.5px solid #fff;
+      display: none;
+    }
+    .story-badge.show { display: inline-block; }
+    .story-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      max-width: 72px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .story-item.active .story-name { color: var(--pink); }
+
+    .mode-pill-info {
+      text-align: right;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .mode-pill-info strong {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--pink);
+    }
+    .mode-pill-info span {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Target Bar */
+    .target-bar {
+      margin: 8px 12px 6px;
+      padding: 9px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .target-pair {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .word-tag {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      padding: 4px 9px;
+      border-radius: 10px;
+    }
+    .word-tag.start {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .word-tag.goal {
+      background: var(--grad);
+      color: #fff;
+    }
+    .target-meta {
+      text-align: right;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+    .target-meta strong { color: var(--pink); }
+
+    .hint-strip {
+      display: none;
+      margin: 0 12px 6px;
+      padding: 7px 11px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px dashed var(--border-strong);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--pink);
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .hint-strip.show { display: block; }
+
+    .opp-bar {
+      display: none;
+      margin: 0 12px 6px;
+      padding: 6px 11px;
+      border-radius: 11px;
+      background: #fff0f5;
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .opp-bar.show { display: flex; }
+
+    /* Chat Feed */
+    .chat-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      scroll-behavior: smooth;
+    }
+    .chat-feed::-webkit-scrollbar { width: 4px; }
+    .chat-feed::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+
+    .msg-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 7px;
+      animation: popIn 0.2s ease;
+    }
+    .msg-row.center { justify-content: center; }
+    .msg-row.right { justify-content: flex-end; }
+    .msg-row.left { justify-content: flex-start; }
+
+    .mini-av {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .bubble {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 20px;
+      user-select: none;
+      cursor: pointer;
+      box-shadow: 0 3px 10px -6px rgba(59, 31, 46, 0.16);
+    }
+    .bubble.start {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      cursor: default;
+    }
+    .bubble.p1 {
+      background: var(--grad);
+      color: #fff;
+      border-bottom-right-radius: 6px;
+    }
+    .bubble.p2 {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-bottom-left-radius: 6px;
+    }
+
+    .step-tag {
+      font-size: 10px;
+      font-weight: 800;
+      opacity: 0.78;
+    }
+    .word-letters {
+      display: inline-flex;
+      gap: 3px;
+    }
+    .ltr {
+      width: 24px;
+      height: 27px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .bubble.p1 .ltr.changed {
+      background: rgba(255, 255, 255, 0.28);
+      border: 1.5px solid #fff;
+      color: #fff;
+      animation: letterPop 0.26s ease;
+    }
+    .bubble.p2 .ltr.changed {
+      background: var(--pink-soft);
+      border: 1.5px solid var(--pink-bright);
+      color: var(--pink);
+      animation: letterPop 0.26s ease;
+    }
+    .ref-badge {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1.5px 5px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.28);
+    }
+    .bubble.p2 .ref-badge {
+      background: var(--pink-soft);
+      color: var(--pink);
+    }
+    .heart-pill {
+      position: absolute;
+      bottom: -8px;
+      right: 8px;
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 11px;
+      line-height: 1.2;
+      box-shadow: 0 2px 6px rgba(59, 31, 46, 0.14);
+    }
+    .goal-pill {
+      align-self: center;
+      margin-top: 4px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1.5px dashed var(--border-strong);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: rgba(255,255,255,0.75);
+    }
+    .goal-pill strong { color: var(--pink); }
+
+    /* Composer */
+    .composer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 6px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .diff-hint {
+      min-height: 15px;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text-muted);
+    }
+    .diff-hint.ok { color: var(--green); }
+    .diff-hint.err { color: var(--red); }
+
+    .composer-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 4px 5px 4px 6px;
+    }
+    .composer-pill:focus-within {
+      background: #fff;
+      border-color: var(--pink-bright);
+      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.13);
+    }
+    .hint-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: none;
+      background: var(--pink-soft);
+      color: var(--pink);
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .composer-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text);
+      min-width: 0;
+      padding: 0 4px;
+    }
+    .composer-input::placeholder {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--text-muted);
+    }
+    .send-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: none;
+      background: var(--grad);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(219, 39, 119, 0.35);
+    }
+    .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .send-btn svg { width: 16px; height: 16px; transform: translate(-1px, 1px); }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: var(--text);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 95;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Bottom Sheets / Modals */
+    .backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(59, 31, 46, 0.42);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 80;
+    }
+    .backdrop.open { display: flex; }
+    .sheet {
+      width: 100%;
+      background: var(--surface);
+      border-radius: 24px 24px 0 0;
+      padding: 12px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 86%;
+      overflow-y: auto;
+    }
+    .handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      margin: 0 auto 2px;
+    }
+    .sheet h3 { margin: 0; font-size: 18px; font-weight: 800; text-align: center; }
+    .sheet p { margin: 0; font-size: 13px; color: var(--text-muted); text-align: center; line-height: 1.48; }
+
+    .big-word {
+      margin: 0 auto;
+      padding: 8px 22px;
+      border-radius: 14px;
+      background: var(--pink-soft);
+      color: var(--pink);
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+    }
+    .path-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.6;
+      word-break: break-word;
+    }
+    .cmp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .cmp-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+      font-size: 12px;
+    }
+    .cmp-box strong {
+      display: block;
+      font-size: 20px;
+      color: var(--pink);
+      margin: 2px 0;
+    }
+    .cmp-path {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="particles-layer" id="particlesLayer"></div>
+    <div class="toast" id="toast"></div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. LOBBY SCREEN                                                       -->
+    <!-- ===================================================================== -->
+    <div class="screen" id="lobbyScreen">
+      <header class="app-header">
+        <div class="brand-wrap">
+          <div class="brand-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 4v16"></path>
+              <path d="M18 4v16"></path>
+              <path d="M6 8h12"></path>
+              <path d="M6 12h12"></path>
+              <path d="M6 16h12"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Tangga Kata 2P</div>
+            <div class="brand-sub"><span class="dot" id="connDot"></span><span id="connText">Menghubungkan...</span></div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="lobbySoundBtn" title="Suara">
+            <svg class="snd-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+            </svg>
+            <svg class="snd-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="lobby-body">
+        <!-- Profil Mini -->
+        <div class="card">
+          <div class="card-label">Profil Pemain</div>
+          <div class="profile-row">
+            <button type="button" class="avatar-btn" id="myAvatarBtn" title="Pilih avatar">🐱</button>
+            <input type="text" id="myNameInput" class="text-input" maxlength="12" placeholder="Nama kamu..." value="Pemain 1" />
+          </div>
+          <div class="emoji-strip" id="myEmojiStrip"></div>
+        </div>
+
+        <!-- Mode Perangkat -->
+        <div class="seg-toggle" role="tablist">
+          <button type="button" class="seg-btn active" id="tabLocalBtn">1 HP (Gantian)</button>
+          <button type="button" class="seg-btn" id="tabOnlineBtn">Online (Kode Room)</button>
+        </div>
+
+        <!-- Mode Permainan -->
+        <div class="card">
+          <div class="card-label">Mode Permainan</div>
+          <div class="seg-toggle">
+            <button type="button" class="seg-btn active" id="gameModeBarengan">Barengan</button>
+            <button type="button" class="seg-btn" id="gameModeAdu">Adu Hemat</button>
+          </div>
+          <div style="font-size:12px; color:var(--text-muted); font-weight:600; text-align:center;" id="gameModeDesc">
+            Estafet bergantian di satu tangga sampai ke kata target.
+          </div>
+        </div>
+
+        <!-- Panel 1 HP -->
+        <div class="card" id="localPanel">
+          <div class="card-label">Pemain 2 (1 HP)</div>
+          <div class="profile-row">
+            <button type="button" class="avatar-btn" id="p2LocalAvatarBtn">🐻</button>
+            <input type="text" id="p2LocalNameInput" class="text-input" maxlength="12" placeholder="Nama Pemain 2..." value="Pemain 2" />
+          </div>
+          <div class="emoji-strip" id="p2LocalEmojiStrip"></div>
+          <button type="button" class="btn-primary" id="startLocalBtn">Mulai Main</button>
+        </div>
+
+        <!-- Panel Online -->
+        <div class="card" id="onlinePanel" style="display:none;">
+          <div class="card-label">
+            <span>Main Online Real-time</span>
+            <span class="badge" id="onlineBadge">Siap?</span>
+          </div>
+          <div class="notice" id="onlineErrorBox"></div>
+          <button type="button" class="btn-primary" id="createRoomBtn">Buat Room Baru</button>
+          <div class="divider">atau gabung pakai kode</div>
+          <div class="join-row">
+            <input type="text" id="joinCodeInput" class="text-input code-input" maxlength="5" placeholder="KODE" />
+            <button type="button" class="btn-secondary" id="joinRoomBtn">Gabung</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 2. WAITING ROOM (ONLINE)                                              -->
+    <!-- ===================================================================== -->
+    <div class="screen hidden" id="waitingScreen">
+      <header class="app-header">
+        <div class="brand-wrap">
+          <button type="button" class="icon-btn" id="waitBackBtn" title="Keluar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <div>
+            <div class="brand-title">Menunggu Lawan</div>
+            <div class="brand-sub"><span class="dot ok"></span><span>Room aktif</span></div>
+          </div>
+        </div>
+      </header>
+      <div class="lobby-body" style="justify-content:center;">
+        <div class="card" style="text-align:center; gap:14px;">
+          <div class="card-label" style="justify-content:center;">Kode Room</div>
+          <div class="wait-code" id="waitRoomCode">-----</div>
+          <div class="btn-row">
+            <button type="button" class="btn-secondary" id="waitCopyCodeBtn">Salin Kode</button>
+            <button type="button" class="btn-primary" id="waitCopyLinkBtn">Salin Link</button>
+          </div>
+          <p style="margin:2px 0 0; font-size:13px; color:var(--text-muted); font-weight:600;">
+            Menunggu Pemain 2 bergabung...
+          </p>
+          <div class="seg-toggle" style="margin-top:4px;">
+            <button type="button" class="seg-btn active" id="waitModeBarengan">Barengan</button>
+            <button type="button" class="seg-btn" id="waitModeAdu">Adu Hemat</button>
+          </div>
+          <button type="button" class="btn-secondary" id="waitLeaveBtn">Keluar ke Lobby</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 3. GAME SCREEN (INSTAGRAM DM STYLE)                                   -->
+    <!-- ===================================================================== -->
+    <div class="screen hidden" id="gameScreen">
+      <header class="app-header">
+        <div class="brand-wrap">
+          <button type="button" class="icon-btn" id="gameBackBtn" title="Kembali ke Lobby">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <div class="stack-avatars">
+            <div class="stack-av" id="hdrAv1">🐱</div>
+            <div class="stack-av" id="hdrAv2">🐻</div>
+          </div>
+          <div style="min-width:0;">
+            <div class="brand-title" id="hdrTitle">Tangga Kata</div>
+            <div class="brand-sub"><span class="dot ok" id="hdrDot"></span><span id="hdrSub">1 HP</span></div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="hdrCopyLinkBtn" title="Salin Link Room" style="display:none;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="hdrSoundBtn" title="Suara">
+            <svg class="snd-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+            </svg>
+            <svg class="snd-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="hdrHintBtn" title="Petunjuk BFS">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18h6"></path>
+              <path d="M10 22h4"></path>
+              <path d="M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.4 1 2.3h6c0-.9.3-1.7 1-2.3A7 7 0 0 0 12 2z"></path>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="hdrNewBtn" title="Ganti Kata / Reset">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Story Avatars Strip -->
+      <div class="stories-strip">
+        <div class="story-list">
+          <div class="story-item active" id="storyP1">
+            <div class="story-ring">
+              <div class="story-face" id="storyAv1">🐱</div>
+            </div>
+            <span class="story-badge" id="storyBadge1">0</span>
+            <span class="story-name" id="storyName1">Pemain 1</span>
+          </div>
+          <div class="story-item" id="storyP2">
+            <div class="story-ring">
+              <div class="story-face" id="storyAv2">🐻</div>
+            </div>
+            <span class="story-badge" id="storyBadge2">0</span>
+            <span class="story-name" id="storyName2">Pemain 2</span>
+          </div>
+        </div>
+        <div class="mode-pill-info">
+          <strong id="stripModeLabel">Barengan</strong>
+          <span id="stripRoundLabel">Ronde 1</span>
+        </div>
+      </div>
+
+      <!-- Target Bar -->
+      <div class="target-bar">
+        <div class="target-pair">
+          <span class="word-tag start" id="startWordTag">BABI</span>
+          <span style="color:var(--pink-bright); font-weight:800;">→</span>
+          <span class="word-tag goal" id="targetWordTag">KAMI</span>
+        </div>
+        <div class="target-meta">
+          <div id="optimalStepsTag">Optimal: <strong>3</strong> langkah</div>
+          <div id="currentStepsTag">Langkah: <strong>0</strong></div>
+        </div>
+      </div>
+
+      <div class="opp-bar" id="oppBar">
+        <span id="oppBarText">Pemain 2: 0 langkah</span>
+        <span style="color:var(--pink);" id="oppBarState">Sedang main</span>
+      </div>
+
+      <div class="hint-strip" id="hintStrip"></div>
+
+      <!-- Chat Ladder -->
+      <main class="chat-feed" id="chatFeed"></main>
+
+      <!-- Composer -->
+      <footer class="composer">
+        <div class="diff-hint" id="diffHint">Ganti tepat 1 huruf dari kata terakhir</div>
+        <form class="composer-pill" id="wordForm" autocomplete="off">
+          <button type="button" class="hint-circle" id="quickHintBtn" title="Petunjuk">?</button>
+          <input
+            type="text"
+            id="wordInput"
+            class="composer-input"
+            maxlength="4"
+            placeholder="Ketik kata 4 huruf..."
+            autocapitalize="characters"
+            spellcheck="false"
+            enterkeyhint="send"
+          />
+          <button type="submit" class="send-btn" id="sendBtn" aria-label="Kirim">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </form>
+      </footer>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- BOTTOM SHEETS                                                         -->
+    <!-- ===================================================================== -->
+    <!-- Wasit Berdua -->
+    <div class="backdrop" id="refSheet">
+      <div class="sheet">
+        <div class="handle"></div>
+        <h3>Wasit Berdua</h3>
+        <div class="big-word" id="refWordPill">KATA</div>
+        <p id="refText">Kata belum ada di kamus mini. Ajukan ke lawan?</p>
+        <div class="btn-row" id="refActions">
+          <button type="button" class="btn-secondary" id="refRejectBtn">Tolak</button>
+          <button type="button" class="btn-primary" id="refApproveBtn">Setuju (Ada di KBBI)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ganti Giliran 1 HP Adu Hemat -->
+    <div class="backdrop" id="handoffSheet">
+      <div class="sheet">
+        <div class="handle"></div>
+        <h3 id="handoffTitle">Giliran Selesai!</h3>
+        <p id="handoffDesc">Serahkan HP ke Pemain 2 untuk menyelesaikan pasangan kata yang sama.</p>
+        <button type="button" class="btn-primary" id="handoffStartBtn">Mulai Giliran Pemain 2</button>
+      </div>
+    </div>
+
+    <!-- Hasil Ronde -->
+    <div class="backdrop" id="winSheet">
+      <div class="sheet">
+        <div class="handle"></div>
+        <h3 id="winTitle">Ronde Selesai!</h3>
+        <p id="winSub"></p>
+        <div class="cmp-grid" id="winCompare" style="display:none;"></div>
+        <div class="path-box" id="winPathBox"></div>
+        <div class="btn-row">
+          <button type="button" class="btn-secondary" id="winLobbyBtn">Lobby</button>
+          <button type="button" class="btn-primary" id="winAgainBtn">Main Lagi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // =========================================================================
+    // KONFIGURASI FIREBASE AKTIF (Siap GitHub Pages)
+    // =========================================================================
+    const MANUAL_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyA_7FWKJxniq0Gb28gqt4LT7FBPLcuxRw4",
+      authDomain: "niw12-ce4a1.firebaseapp.com",
+      projectId: "niw12-ce4a1",
+      storageBucket: "niw12-ce4a1.firebasestorage.app",
+      messagingSenderId: "80976483662",
+      appId: "1:80976483662:web:2462a18e145b3ead947a1f",
+      measurementId: "G-SR9YD4HRHV"
+    };
+
+    const app = initializeApp(MANUAL_FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let firebaseReady = false;
+    let roomUnsub = null;
+
+    // =========================================================================
+    // KAMUS MINI KBBI 4 HURUF (Murni kata baku/umum 4 huruf)
+    // =========================================================================
+    const RAW_KBBI_4 = `
+      abai, abdi, acak, acap, acar, adab, adat, adik, adil, agak, agar, agen, ajar, ajak, ajal, akal, akan, akar, aksi, akut, alam, alap, alas, alat, alih, alir, alis, alun, alur, amal, aman, amat, amin, anak, aneh, anut, apel, apik, apit, arah, arak, aras, aren, arif, arus, asah, asal, asam, asap, asik, asin, asri, asuh, atap, atas, atau, atur, awak, awal, awan, awas, awet, ayah, ayam, ayat, ayun, azan,
+      babi, baca, bada, bagi, bahu, baik, baja, baju, baka, baki, baku, bala, bali, balu, bani, bara, bari, baru, basa, basi, bata, bati, batu, baut, bawa, baya, bayi, bayu, beda, beku, bela, beli, beri, besi, beta, biar, bias, bila, bima, bina, bini, biru, bisa, bisu, bobo, bola, buah, bual, buas, buat, buda, budi, buih, buka, buku, bulu, bumi, buru, busa, busi, buta,
+      caci, cara, cari, catu, cela, ciri, cita, cium, coba, cuci, cuka, cula, cuma, cupu, curi, cuti,
+      dada, dadu, dagu, dahi, daki, daku, dalu, dama, dana, dani, dara, dari, dasa, dasi, data, datu, daun, daya, debu, demi, dera, deru, desa, dewa, dewi, diam, dian, dina, dini, diri, dosa, duda, duga, duka, duku, duli, dulu, dupa, duri, duta,
+      enak, fana, fase, foto, gaji, gala, gali, gara, garu, gaya, gema, gila, gita, goda, guci, gula, guli, guna, guru, gusi,
+      hadi, haji, haki, hala, hama, hara, hari, haru, hati, haus, hawa, hela, hias, hina, hobi, hulu, huni,
+      ikan, ikat, ikut, ilmu, imam, iman, inap, info, inti, irit, isap, izin,
+      jadi, jaga, jago, jahe, jala, jali, jalu, jami, jamu, jara, jari, jasa, jati, jauh, jawa, jaya, jemu, jera, jika, jitu, jiwa, jual, judi, juga, juli, juri, juru, juta,
+      kaca, kado, kain, kaji, kaki, kaku, kala, kali, kami, kamu, kapa, kapi, kara, kari, kasa, kasi, kata, kati, kaus, kaya, kayu, keji, keju, kena, kera, kias, kilo, kina, kini, kira, kiri, kisa, kita, koda, koki, kola, kopi, kosa, kota, kuah, kuap, kuas, kuat, kubu, kuda, kuku, kuli, kuno, kura, kutu, kuyu,
+      laba, labu, lada, laga, lagi, lagu, laju, laki, laku, lali, lalu, lama, lara, lari, lata, lauk, laun, laut, layu, lega, lela, lele, lena, lesu, liar, lidi, liga, lima, lina, lini, linu, lira, loba, loka, luas, luka, lupa, luru, lusa,
+      maaf, madu, maha, main, maju, maka, maki, malu, mama, mana, mara, mari, masa, mata, mati, maut, maya, mega, meja, mili, mini, miri, misa, misi, moda, mode, moka, mosi, moto, mual, muat, muda, mudi, muka, mula, muli, mumi, muri, mutu,
+      nabi, nada, nadi, naga, nama, nara, nari, nasi, nila, nira, noda, nota, nusa,
+      onak, pada, padi, padu, pagi, pagu, paha, paka, paku, pala, palu, papa, para, pari, paru, pasa, pasi, pata, pati, pauh, paus, paya, payu, peci, peka, pena, pera, peri, peti, pipa, pipi, pita, pola, poli, pori, puan, puas, puji, pula, pulu, pura, puri, putu,
+      raba, rabi, rabu, raga, ragi, ragu, raja, rama, rami, ramu, rana, rapi, rasa, rasi, rata, ratu, raut, rawa, raya, rayu, reka, rela, resi, rias, riba, ribu, rima, rina, roda, rodi, roka, roma, rona, roti, ruam, ruap, ruas, rugi, ruji, rupa, rusa, rute,
+      sabu, saga, sagu, saja, saji, saka, saku, sala, sama, sana, sapa, sapi, sapu, sara, sari, sati, satu, sauh, saus, sawa, saya, sayu, seka, sela, semi, semu, seni, sepi, seri, seru, sesi, sewa, siar, siku, sila, sina, sini, sira, sisa, sisi, sita, situ, siul, soal, soba, soda, sofa, soka, sola, solo, sore, soto, suap, suar, suci, sudi, sufi, suhu, suka, suku, sula, sulu, suni, suri, susu, syah,
+      tabu, tadi, tahu, taji, tala, tali, talu, tamu, tani, tapa, tapi, tara, tari, taru, tata, tatu, taun, taut, tawa, tebu, teka, teki, teko, tela, tema, temu, tepi, tera, teri, tiba, tiga, tina, tira, tiri, tiru, tisu, toga, toko, topi, tuah, tuai, tuak, tuan, tuas, tuba, tugu, tuju, tula, tuli, tuna, turi,
+      ubah, uban, ubin, ubur, ufuk, ujar, ukir, ukur, ulah, ulam, ular, ulas, ulat, ulek, ulet, ulur, umat, umbi, umum, umur, unit, unta, upah, upas, urai, urat, urus, urut, usai, usah, usap, usia, usik, usir, usul, usus, utas, utuh, utus,
+      visi, wada, wali, wara, wira, wudu, yoga, zona
+    `;
+
+    const KBBI_WORDS = Array.from(new Set(
+      RAW_KBBI_4.split(",").map(w => w.trim().toLowerCase()).filter(w => w.length === 4 && /^[a-z]+$/.test(w))
+    ));
+    const KBBI_SET = new Set(KBBI_WORDS);
+
+    function diffPositions(a, b) {
+      const out = [];
+      for (let i = 0; i < 4; i++) if (a[i] !== b[i]) out.push(i);
+      return out;
+    }
+
+    function diffCount(a, b) {
+      let c = 0;
+      for (let i = 0; i < 4; i++) if (a[i] !== b[i]) c++;
+      return c;
+    }
+
+    const ADJ = new Map();
+    for (const w of KBBI_WORDS) ADJ.set(w, []);
+    for (let i = 0; i < KBBI_WORDS.length; i++) {
+      for (let j = i + 1; j < KBBI_WORDS.length; j++) {
+        if (diffCount(KBBI_WORDS[i], KBBI_WORDS[j]) === 1) {
+          ADJ.get(KBBI_WORDS[i]).push(KBBI_WORDS[j]);
+          ADJ.get(KBBI_WORDS[j]).push(KBBI_WORDS[i]);
+        }
+      }
+    }
+
+    function findShortestPath(start, end) {
+      if (start === end) return [start];
+      if (!ADJ.has(start) || !ADJ.has(end)) return null;
+      const q = [start];
+      const prev = new Map([[start, null]]);
+      while (q.length) {
+        const cur = q.shift();
+        for (const nxt of ADJ.get(cur) || []) {
+          if (!prev.has(nxt)) {
+            prev.set(nxt, cur);
+            if (nxt === end) {
+              const path = [];
+              let p = end;
+              while (p !== null) { path.push(p); p = prev.get(p); }
+              return path.reverse();
+            }
+            q.push(nxt);
+          }
+        }
+      }
+      return null;
+    }
+
+    const RAW_PAIRS = [
+      ["babi", "kami"], ["buku", "kaki"], ["sapi", "mata"], ["kota", "bola"],
+      ["hati", "mati"], ["kopi", "sapi"], ["nasi", "gula"], ["baju", "baru"],
+      ["pita", "kita"], ["biru", "baru"], ["guru", "buku"], ["malu", "palu"],
+      ["masa", "rasa"], ["roda", "kota"], ["kaki", "mata"], ["batu", "ratu"],
+      ["lupa", "rupa"], ["jari", "kami"], ["pagi", "lagi"], ["dana", "sana"],
+      ["bola", "pola"], ["gula", "mula"], ["toko", "soto"], ["muka", "suka"],
+      ["saya", "gaya"], ["laku", "paku"], ["kura", "pura"], ["hati", "jati"],
+      ["suka", "duka"], ["padi", "nasi"], ["buka", "mata"], ["pagi", "hari"],
+      ["buku", "kuku"], ["batu", "kata"], ["mata", "rasa"], ["muda", "kuda"],
+      ["tali", "sari"], ["hati", "kita"], ["lagu", "malu"], ["jaga", "raja"]
+    ];
+
+    const VERIFIED_PAIRS = RAW_PAIRS
+      .map(([start, target]) => ({ start, target, path: findShortestPath(start, target) }))
+      .filter(x => x.path && x.path.length >= 2);
+
+    function pickPair(excludeStart = "") {
+      const pool = VERIFIED_PAIRS.filter(p => p.start !== excludeStart);
+      return (pool.length ? pool : VERIFIED_PAIRS)[Math.floor(Math.random() * (pool.length ? pool.length : VERIFIED_PAIRS.length))];
+    }
+
+    // =========================================================================
+    // AUDIO (Web Audio API)
+    // =========================================================================
+    const SFX = {
+      enabled: true,
+      ctx: null,
+      ensure() {
+        if (!this.enabled) return null;
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+        return this.ctx;
+      },
+      tone(freq, dur = 0.08, type = "sine", vol = 0.08, delay = 0) {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const t = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      },
+      send() { this.tone(587, 0.08, "triangle", 0.08, 0); this.tone(784, 0.09, "triangle", 0.08, 0.045); },
+      heart() { this.tone(740, 0.08, "sine", 0.08, 0); this.tone(1046, 0.12, "sine", 0.08, 0.05); },
+      err() { this.tone(210, 0.12, "sawtooth", 0.045, 0); },
+      win() { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.18, "triangle", 0.09, i * 0.08)); }
+    };
+
+    // =========================================================================
+    // STATE & LOCAL PROFILE
+    // =========================================================================
+    const EMOJIS = ["🐱", "🐻", "🐰", "🦊", "🐼", "🐸", "⭐", "🎧", "☕", "🎀"];
+    const savedProfile = (() => {
+      try { return JSON.parse(localStorage.getItem("tk2p_profile") || "null"); } catch (_) { return null; }
+    })();
+
+    const state = {
+      view: "lobby", // lobby | waiting | game
+      netMode: "local", // local | online
+      gameMode: "barengan", // barengan | adu
+      myName: savedProfile?.name || "Pemain 1",
+      myEmoji: savedProfile?.emoji || "🐱",
+      p2LocalName: "Pemain 2",
+      p2LocalEmoji: "🐻",
+      roomCode: "",
+      myRole: "p1", // p1 | p2
+      room: null,
+      // Local Adu Hemat tracking
+      localAduTurn: "p1",
+      localAduStartTs: 0,
+      localAduData: {
+        p1: { steps: 0, finishedAt: null, path: [] },
+        p2: { steps: 0, finishedAt: null, path: [] }
+      },
+      // Online Adu Hemat local start timer
+      onlineMyStartTs: 0
+    };
+
+    const $ = id => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove("show"), 2000);
+    }
+
+    function copyText(str) {
+      const ta = document.createElement("textarea");
+      ta.value = str;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      ta.remove();
+    }
+
+    function shareUrl(code) {
+      return `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(code)}`;
+    }
+
+    function saveProfile() {
+      try {
+        localStorage.setItem("tk2p_profile", JSON.stringify({ name: state.myName, emoji: state.myEmoji }));
+      } catch (_) {}
+    }
+
+    function friendlyFirebaseError(err) {
+      const code = err?.code || "";
+      if (code === "auth/operation-not-allowed" || code === "auth/admin-restricted-operation") {
+        return "Aktifkan login Anonymous di Firebase Console: Authentication -> Sign-in method -> Anonymous -> Enable.";
+      }
+      if (code === "auth/unauthorized-domain") {
+        return `Tambahkan domain "${window.location.hostname}" di Firebase Authentication -> Settings -> Authorized domains.`;
+      }
+      if (code === "permission-denied") {
+        return "Akses Firestore ditolak. Pastikan kamu sudah membuat Firestore Database (bukan Realtime Database) dalam mode Test atau perbarui Firestore Rules.";
+      }
+      return "Gagal terhubung ke server online. Periksa koneksi internet lalu coba lagi.";
+    }
+
+    function showOnlineError(msg) {
+      const box = $("onlineErrorBox");
+      if (!msg) {
+        box.classList.remove("show", "err");
+        box.textContent = "";
+        return;
+      }
+      box.textContent = msg;
+      box.classList.add("show", "err");
+    }
+
+    function launchConfetti() {
+      const layer = $("particlesLayer");
+      layer.innerHTML = "";
+      const items = ["🩷", "💗", "✨", "🎉", "🌸"];
+      for (let i = 0; i < 28; i++) {
+        const p = document.createElement("div");
+        p.className = "particle";
+        p.textContent = items[i % items.length];
+        p.style.left = `${Math.random() * 96}%`;
+        p.style.fontSize = `${14 + Math.random() * 14}px`;
+        p.style.animationDuration = `${1.4 + Math.random() * 1.4}s`;
+        p.style.animationDelay = `${Math.random() * 0.3}s`;
+        layer.appendChild(p);
+      }
+      setTimeout(() => { layer.innerHTML = ""; }, 3200);
+    }
+
+    function genRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let out = "";
+      for (let i = 0; i < 5; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    // =========================================================================
+    // FIREBASE INIT
+    // =========================================================================
+    async function initAuth() {
+      $("connDot").className = "dot";
+      $("connText").textContent = "Menghubungkan...";
+      $("onlineBadge").className = "badge";
+      $("onlineBadge").textContent = "Menghubungkan...";
+      try {
+        const cred = await signInAnonymously(auth);
+        currentUser = cred.user;
+        firebaseReady = true;
+        $("connDot").className = "dot ok";
+        $("connText").textContent = "Online Siap";
+        $("onlineBadge").className = "badge ok";
+        $("onlineBadge").textContent = "Online Siap";
+        showOnlineError("");
+      } catch (err) {
+        firebaseReady = false;
+        $("connDot").className = "dot err";
+        $("connText").textContent = "Mode 1 HP Siap";
+        $("onlineBadge").className = "badge err";
+        $("onlineBadge").textContent = "Belum Aktif";
+        showOnlineError(friendlyFirebaseError(err));
+      }
+    }
+
+    // =========================================================================
+    // SCREEN SWITCHING & UI HELPERS
+    // =========================================================================
+    function showScreen(name) {
+      state.view = name;
+      $("lobbyScreen").classList.toggle("hidden", name !== "lobby");
+      $("waitingScreen").classList.toggle("hidden", name !== "waiting");
+      $("gameScreen").classList.toggle("hidden", name !== "game");
+    }
+
+    function buildEmojiStrip(containerId, activeEmoji, onPick) {
+      const el = $(containerId);
+      el.innerHTML = "";
+      EMOJIS.forEach(em => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "emoji-chip" + (em === activeEmoji ? " active" : "");
+        btn.textContent = em;
+        btn.addEventListener("click", () => {
+          el.querySelectorAll(".emoji-chip").forEach(x => x.classList.remove("active"));
+          btn.classList.add("active");
+          onPick(em);
+        });
+        el.appendChild(btn);
+      });
+    }
+
+    function syncSoundIcons() {
+      document.querySelectorAll(".snd-on").forEach(el => el.style.display = SFX.enabled ? "block" : "none");
+      document.querySelectorAll(".snd-off").forEach(el => el.style.display = SFX.enabled ? "none" : "block");
+    }
+
+    function getActiveRoomRef() {
+      return doc(db, "rooms", state.roomCode);
+    }
+
+    async function updateRoom(patch) {
+      if (state.netMode !== "online" || !state.roomCode) return;
+      try {
+        await updateDoc(getActiveRoomRef(), { ...patch, updatedAt: Date.now() });
+      } catch (err) {
+        showOnlineError(friendlyFirebaseError(err));
+        showToast("Gagal sinkron ke server");
+      }
+    }
+
+    function leaveRoomCleanup() {
+      if (roomUnsub) {
+        roomUnsub();
+        roomUnsub = null;
+      }
+      state.roomCode = "";
+      state.room = null;
+      $("winSheet").classList.remove("open");
+      $("refSheet").classList.remove("open");
+      $("handoffSheet").classList.remove("open");
+      showScreen("lobby");
+    }
+
+    // =========================================================================
+    // ROOM CREATION / JOINING (ONLINE)
+    // =========================================================================
+    function makeNewRoomObj(code, mode, p1Name, p1Emoji, p1Uid, pair) {
+      return {
+        code,
+        mode,
+        status: "waiting",
+        startWord: pair.start,
+        targetWord: pair.target,
+        optimalSteps: pair.path ? pair.path.length - 1 : 0,
+        p1: { uid: p1Uid, name: p1Name, emoji: p1Emoji, steps: 0, finishedAt: null, path: [pair.start] },
+        p2: { uid: null, name: "Pemain 2", emoji: "🐻", steps: 0, finishedAt: null, path: [pair.start] },
+        turn: "p1",
+        ladder: [{ word: pair.start, by: "start", ts: Date.now(), likedBy: [], viaRef: false }],
+        pendingRef: null,
+        round: 1,
+        updatedAt: Date.now()
+      };
+    }
+
+    function subscribeToRoom(code) {
+      if (roomUnsub) roomUnsub();
+      roomUnsub = onSnapshot(doc(db, "rooms", code), snap => {
+        if (!snap.exists()) {
+          showToast("Room sudah ditutup");
+          leaveRoomCleanup();
+          return;
+        }
+        const data = snap.data();
+        const prevRound = state.room?.round;
+        state.room = data;
+
+        if (prevRound && data.round !== prevRound) {
+          $("winSheet").classList.remove("open");
+          $("hintStrip").classList.remove("show");
+          $("wordInput").value = "";
+          state.onlineMyStartTs = Date.now();
+        }
+
+        if (data.status === "waiting") {
+          $("waitRoomCode").textContent = data.code;
+          $("waitModeBarengan").classList.toggle("active", data.mode === "barengan");
+          $("waitModeAdu").classList.toggle("active", data.mode === "adu");
+          showScreen("waiting");
+        } else {
+          if (state.view !== "game") {
+            state.onlineMyStartTs = Date.now();
+          }
+          showScreen("game");
+          renderGame();
+        }
+      }, err => {
+        showOnlineError(friendlyFirebaseError(err));
+        showToast("Koneksi room terputus");
+      });
+    }
+
+    $("createRoomBtn").addEventListener("click", async () => {
+      if (!firebaseReady || !currentUser) {
+        await initAuth();
+        if (!firebaseReady) return;
+      }
+      state.myName = $("myNameInput").value.trim() || "Pemain 1";
+      saveProfile();
+      showOnlineError("");
+
+      const code = genRoomCode();
+      const pair = pickPair();
+      const roomObj = makeNewRoomObj(code, state.gameMode, state.myName, state.myEmoji, currentUser.uid, pair);
+
+      try {
+        $("createRoomBtn").disabled = true;
+        await setDoc(doc(db, "rooms", code), roomObj);
+        state.netMode = "online";
+        state.roomCode = code;
+        state.myRole = "p1";
+        subscribeToRoom(code);
+      } catch (err) {
+        showOnlineError(friendlyFirebaseError(err));
+      } finally {
+        $("createRoomBtn").disabled = false;
+      }
+    });
+
+    $("joinRoomBtn").addEventListener("click", async () => {
+      if (!firebaseReady || !currentUser) {
+        await initAuth();
+        if (!firebaseReady) return;
+      }
+      const code = $("joinCodeInput").value.trim().toUpperCase();
+      if (code.length < 4) {
+        showOnlineError("Masukkan kode room yang valid (5 karakter).");
+        return;
+      }
+      state.myName = $("myNameInput").value.trim() || "Pemain 2";
+      saveProfile();
+      showOnlineError("");
+
+      try {
+        $("joinRoomBtn").disabled = true;
+        const ref = doc(db, "rooms", code);
+        const snap = await getDoc(ref);
+        if (!snap.exists()) {
+          showOnlineError(`Room "${code}" tidak ditemukan.`);
+          return;
+        }
+        const data = snap.data();
+        state.netMode = "online";
+        state.roomCode = code;
+
+        if (data.p1?.uid === currentUser.uid) {
+          state.myRole = "p1";
+        } else {
+          state.myRole = "p2";
+          await updateDoc(ref, {
+            p2: {
+              uid: currentUser.uid,
+              name: state.myName,
+              emoji: state.myEmoji,
+              steps: 0,
+              finishedAt: null,
+              path: [data.startWord]
+            },
+            status: "playing",
+            updatedAt: Date.now()
+          });
+        }
+        subscribeToRoom(code);
+      } catch (err) {
+        showOnlineError(friendlyFirebaseError(err));
+      } finally {
+        $("joinRoomBtn").disabled = false;
+      }
+    });
+
+    // =========================================================================
+    // LOCAL 1 HP START
+    // =========================================================================
+    $("startLocalBtn").addEventListener("click", () => {
+      state.netMode = "local";
+      state.myName = $("myNameInput").value.trim() || "Pemain 1";
+      state.p2LocalName = $("p2LocalNameInput").value.trim() || "Pemain 2";
+      saveProfile();
+
+      const pair = pickPair();
+      state.myRole = "p1";
+      state.localAduTurn = "p1";
+      state.localAduStartTs = Date.now();
+      state.localAduData = {
+        p1: { steps: 0, finishedAt: null, path: [pair.start] },
+        p2: { steps: 0, finishedAt: null, path: [pair.start] }
+      };
+      state.room = makeNewRoomObj("LOKAL", state.gameMode, state.myName, state.myEmoji, "local-p1", pair);
+      state.room.p2 = { uid: "local-p2", name: state.p2LocalName, emoji: state.p2LocalEmoji, steps: 0, finishedAt: null, path: [pair.start] };
+      state.room.status = "playing";
+      showScreen("game");
+      renderGame();
+    });
+
+    // =========================================================================
+    // GAME RENDERING
+    // =========================================================================
+    function getCurrentLadderWords() {
+      const r = state.room;
+      if (!r) return [];
+      if (r.mode === "barengan") {
+        return r.ladder || [];
+      }
+      // Adu Hemat
+      const role = state.netMode === "online" ? state.myRole : state.localAduTurn;
+      const pathArr = state.netMode === "online" ? (r[role]?.path || [r.startWord]) : (state.localAduData[role]?.path || [r.startWord]);
+      return pathArr.map((w, idx) => ({
+        word: w,
+        by: idx === 0 ? "start" : role,
+        likedBy: [],
+        viaRef: false
+      }));
+    }
+
+    function getLastWord() {
+      const list = getCurrentLadderWords();
+      return list.length ? list[list.length - 1].word : state.room.startWord;
+    }
+
+    function renderGame() {
+      const r = state.room;
+      if (!r) return;
+
+      $("hdrAv1").textContent = r.p1.emoji;
+      $("hdrAv2").textContent = r.p2.emoji;
+      $("hdrTitle").textContent = state.netMode === "online" ? `Room ${r.code}` : "Tangga Kata 2P";
+      $("hdrSub").textContent = state.netMode === "online" ? "Online • Real-time" : "1 HP • Gantian";
+      $("hdrCopyLinkBtn").style.display = state.netMode === "online" ? "grid" : "none";
+
+      $("storyAv1").textContent = r.p1.emoji;
+      $("storyName1").textContent = r.p1.name;
+      $("storyAv2").textContent = r.p2.emoji;
+      $("storyName2").textContent = r.p2.name;
+
+      const activeTurnRole = r.mode === "barengan" ? r.turn : (state.netMode === "online" ? state.myRole : state.localAduTurn);
+      $("storyP1").classList.toggle("active", activeTurnRole === "p1");
+      $("storyP2").classList.toggle("active", activeTurnRole === "p2");
+
+      if (r.mode === "adu") {
+        const s1 = state.netMode === "online" ? (r.p1.steps || 0) : state.localAduData.p1.steps;
+        const s2 = state.netMode === "online" ? (r.p2.steps || 0) : state.localAduData.p2.steps;
+        $("storyBadge1").textContent = s1;
+        $("storyBadge2").textContent = s2;
+        $("storyBadge1").classList.add("show");
+        $("storyBadge2").classList.add("show");
+      } else {
+        $("storyBadge1").classList.remove("show");
+        $("storyBadge2").classList.remove("show");
+      }
+
+      $("stripModeLabel").textContent = r.mode === "barengan" ? "Barengan" : "Adu Hemat";
+      $("stripRoundLabel").textContent = `Ronde ${r.round || 1}`;
+
+      $("startWordTag").textContent = r.startWord.toUpperCase();
+      $("targetWordTag").textContent = r.targetWord.toUpperCase();
+      const opt = r.optimalSteps || (findShortestPath(r.startWord, r.targetWord)?.length - 1) || "?";
+      $("optimalStepsTag").innerHTML = `Optimal: <strong>${opt}</strong> langkah`;
+
+      const words = getCurrentLadderWords();
+      const mySteps = Math.max(0, words.length - 1);
+      $("currentStepsTag").innerHTML = `Langkah: <strong>${mySteps}</strong>`;
+
+      // Opponent bar for Online Adu Hemat
+      const oppBar = $("oppBar");
+      if (r.mode === "adu" && state.netMode === "online") {
+        const oppRole = state.myRole === "p1" ? "p2" : "p1";
+        const opp = r[oppRole];
+        oppBar.classList.add("show");
+        $("oppBarText").textContent = `${opp.name}: ${opp.steps || 0} langkah`;
+        $("oppBarState").textContent = opp.finishedAt ? "Selesai!" : "Sedang main";
+      } else {
+        oppBar.classList.remove("show");
+      }
+
+      // Render bubbles
+      const feed = $("chatFeed");
+      feed.innerHTML = "";
+      words.forEach((item, idx) => {
+        const prevWord = idx > 0 ? words[idx - 1].word : "";
+        const changedIdx = idx > 0 ? (diffPositions(prevWord, item.word)[0] ?? -1) : -1;
+
+        const row = document.createElement("div");
+        if (idx === 0) row.className = "msg-row center";
+        else if (item.by === "p1") row.className = "msg-row right";
+        else row.className = "msg-row left";
+
+        if (idx > 0 && item.by === "p2") {
+          const av = document.createElement("div");
+          av.className = "mini-av";
+          av.textContent = r.p2.emoji;
+          row.appendChild(av);
+        }
+
+        const bubble = document.createElement("div");
+        bubble.className = "bubble " + (idx === 0 ? "start" : item.by === "p1" ? "p1" : "p2");
+
+        if (idx > 0) {
+          const st = document.createElement("span");
+          st.className = "step-tag";
+          st.textContent = `#${idx}`;
+          bubble.appendChild(st);
+        }
+
+        const ltrWrap = document.createElement("div");
+        ltrWrap.className = "word-letters";
+        for (let i = 0; i < 4; i++) {
+          const sp = document.createElement("span");
+          sp.className = "ltr" + (i === changedIdx ? " changed" : "");
+          sp.textContent = item.word[i].toUpperCase();
+          ltrWrap.appendChild(sp);
+        }
+        bubble.appendChild(ltrWrap);
+
+        if (item.viaRef) {
+          const rb = document.createElement("span");
+          rb.className = "ref-badge";
+          rb.textContent = "KBBI";
+          bubble.appendChild(rb);
+        }
+
+        const likedArr = Array.isArray(item.likedBy) ? item.likedBy : [];
+        if (likedArr.length > 0) {
+          const hp = document.createElement("span");
+          hp.className = "heart-pill";
+          hp.textContent = likedArr.length > 1 ? `❤️ ${likedArr.length}` : "❤️";
+          bubble.appendChild(hp);
+        }
+
+        if (idx > 0 && r.mode === "barengan") {
+          let lastTap = 0;
+          bubble.addEventListener("click", () => {
+            const now = Date.now();
+            if (now - lastTap < 320) toggleReaction(idx, bubble);
+            lastTap = now;
+          });
+          bubble.addEventListener("dblclick", () => toggleReaction(idx, bubble));
+        }
+
+        row.appendChild(bubble);
+
+        if (idx > 0 && item.by === "p1") {
+          const av = document.createElement("div");
+          av.className = "mini-av";
+          av.textContent = r.p1.emoji;
+          row.appendChild(av);
+        }
+
+        feed.appendChild(row);
+      });
+
+      const goal = document.createElement("div");
+      goal.className = "goal-pill";
+      goal.innerHTML = `Target: <strong>${r.targetWord.toUpperCase()}</strong>`;
+      feed.appendChild(goal);
+      feed.scrollTop = feed.scrollHeight;
+
+      // Composer state
+      const myFinished = r.mode === "adu" && state.netMode === "online" && Boolean(r[state.myRole]?.finishedAt);
+      const isMyTurnNow = r.mode === "barengan"
+        ? (state.netMode === "local" || r.turn === state.myRole)
+        : !myFinished;
+      const locked = !isMyTurnNow || Boolean(r.pendingRef) || r.status === "finished";
+
+      $("wordInput").disabled = locked;
+      $("sendBtn").disabled = locked;
+      if (myFinished && r.status !== "finished") {
+        $("wordInput").placeholder = "Menunggu lawan selesai...";
+      } else if (!isMyTurnNow && r.status !== "finished") {
+        const who = r.turn === "p1" ? r.p1.name : r.p2.name;
+        $("wordInput").placeholder = `Menunggu giliran ${who}...`;
+      } else {
+        $("wordInput").placeholder = `Ganti 1 huruf dari ${getLastWord().toUpperCase()}...`;
+      }
+      updateDiffHint();
+
+      // Wasit Berdua sheet
+      if (r.pendingRef && r.pendingRef.status === "pending") {
+        const pr = r.pendingRef;
+        $("refWordPill").textContent = pr.word.toUpperCase();
+        const isJudge = state.netMode === "local" || pr.by !== state.myRole;
+        const submitterName = pr.by === "p1" ? r.p1.name : r.p2.name;
+        $("refText").textContent = isJudge
+          ? `Kata "${pr.word.toUpperCase()}" diajukan oleh ${submitterName} (belum ada di kamus mini). Ada di KBBI?`
+          : `Menunggu konfirmasi lawan untuk "${pr.word.toUpperCase()}"...`;
+        $("refActions").style.display = isJudge ? "grid" : "none";
+        $("refSheet").classList.add("open");
+      } else {
+        $("refSheet").classList.remove("open");
+      }
+
+      // Finished state modal
+      if (r.status === "finished") {
+        openWinModal();
+      }
+    }
+
+    function updateDiffHint() {
+      const el = $("diffHint");
+      const val = $("wordInput").value.trim().toLowerCase();
+      if (!val) {
+        el.className = "diff-hint";
+        el.textContent = "Ganti tepat 1 huruf • Double-tap bubble untuk ❤️";
+        return;
+      }
+      if (val.length < 4) {
+        el.className = "diff-hint";
+        el.textContent = `${val.length}/4 huruf`;
+        return;
+      }
+      const last = getLastWord();
+      const d = diffCount(last, val);
+      if (d === 0) {
+        el.className = "diff-hint err";
+        el.textContent = "Sama! Ganti 1 huruf";
+      } else if (d === 1) {
+        el.className = "diff-hint ok";
+        el.textContent = KBBI_SET.has(val) ? "Siap kirim! (1 huruf beda)" : "1 huruf beda (ajukan ke Wasit)";
+      } else {
+        el.className = "diff-hint err";
+        el.textContent = `${d} huruf beda (harus 1 huruf)`;
+      }
+    }
+
+    function toggleReaction(idx, bubbleEl) {
+      const r = state.room;
+      if (!r || r.mode !== "barengan") return;
+      const item = r.ladder[idx];
+      if (!item) return;
+      const meKey = state.netMode === "online" ? state.myRole : "local";
+      const arr = Array.isArray(item.likedBy) ? [...item.likedBy] : [];
+      const pos = arr.indexOf(meKey);
+      if (pos >= 0) arr.splice(pos, 1);
+      else {
+        arr.push(meKey);
+        SFX.heart();
+        const fh = document.createElement("span");
+        fh.className = "float-heart";
+        fh.textContent = "❤️";
+        bubbleEl.appendChild(fh);
+        setTimeout(() => fh.remove(), 750);
+      }
+      r.ladder[idx] = { ...item, likedBy: arr };
+      renderGame();
+      if (state.netMode === "online") updateRoom({ ladder: r.ladder });
+    }
+
+    function commitWord(word, byRole, viaRef = false) {
+      const r = state.room;
+      SFX.send();
+      $("wordInput").value = "";
+      $("hintStrip").classList.remove("show");
+
+      if (r.mode === "barengan") {
+        const nextLadder = [...r.ladder, { word, by: byRole, ts: Date.now(), likedBy: [], viaRef }];
+        const nextTurn = byRole === "p1" ? "p2" : "p1";
+        const won = word === r.targetWord;
+        r.ladder = nextLadder;
+        r.turn = nextTurn;
+        r.pendingRef = null;
+        if (won) {
+          r.status = "finished";
+          SFX.win();
+          launchConfetti();
+        }
+        renderGame();
+        if (state.netMode === "online") {
+          updateRoom({ ladder: nextLadder, turn: nextTurn, pendingRef: null, status: r.status });
+        }
+        return;
+      }
+
+      // Adu Hemat
+      if (state.netMode === "local") {
+        const d = state.localAduData[byRole];
+        d.path.push(word);
+        d.steps = d.path.length - 1;
+        r.pendingRef = null;
+
+        if (word === r.targetWord) {
+          d.finishedAt = Date.now() - state.localAduStartTs;
+          if (byRole === "p1") {
+            $("handoffTitle").textContent = `${r.p1.name} selesai: ${d.steps} langkah!`;
+            $("handoffDesc").textContent = `Serahkan HP ke ${r.p2.name} untuk menyelesaikan ${r.startWord.toUpperCase()} → ${r.targetWord.toUpperCase()}.`;
+            $("handoffSheet").classList.add("open");
+            return;
+          } else {
+            r.p1 = { ...r.p1, ...state.localAduData.p1 };
+            r.p2 = { ...r.p2, ...state.localAduData.p2 };
+            r.status = "finished";
+            SFX.win();
+            launchConfetti();
+          }
+        }
+        renderGame();
+      } else {
+        const mine = { ...r[byRole] };
+        const nextPath = [...(mine.path || [r.startWord]), word];
+        mine.path = nextPath;
+        mine.steps = nextPath.length - 1;
+        if (word === r.targetWord) {
+          mine.finishedAt = Date.now() - state.onlineMyStartTs;
+        }
+        const otherRole = byRole === "p1" ? "p2" : "p1";
+        const bothDone = Boolean(mine.finishedAt && r[otherRole]?.finishedAt);
+        r[byRole] = mine;
+        r.pendingRef = null;
+        if (bothDone) {
+          r.status = "finished";
+          SFX.win();
+          launchConfetti();
+        }
+        renderGame();
+        updateRoom({ [byRole]: mine, pendingRef: null, status: r.status });
+      }
+    }
+
+    function openWinModal() {
+      const r = state.room;
+      if (!r) return;
+      const optPath = findShortestPath(r.startWord, r.targetWord);
+      const optText = optPath ? `Optimal (${optPath.length - 1} langkah): ${optPath.map(w => w.toUpperCase()).join(" → ")}` : "";
+
+      if (r.mode === "barengan") {
+        const steps = Math.max(0, (r.ladder?.length || 1) - 1);
+        $("winTitle").textContent = "Ronde Selesai! 🎉";
+        $("winSub").textContent = `${r.startWord.toUpperCase()} → ${r.targetWord.toUpperCase()} dalam ${steps} langkah.`;
+        $("winCompare").style.display = "none";
+        $("winPathBox").innerHTML =
+          `<div>${r.ladder.map(x => x.word.toUpperCase()).join(" → ")}</div>` +
+          (optText ? `<div style="margin-top:6px; color:var(--pink);">${optText}</div>` : "");
+      } else {
+        const p1 = r.p1;
+        const p2 = r.p2;
+        let title = "Hasil Seri!";
+        if (p1.steps < p2.steps) title = `${p1.name} Menang! 🎉`;
+        else if (p2.steps < p1.steps) title = `${p2.name} Menang! 🎉`;
+        else if ((p1.finishedAt || 0) < (p2.finishedAt || 0)) title = `${p1.name} Menang (Lebih Cepat)!`;
+        else if ((p2.finishedAt || 0) < (p1.finishedAt || 0)) title = `${p2.name} Menang (Lebih Cepat)!`;
+
+        $("winTitle").textContent = title;
+        $("winSub").textContent = `${r.startWord.toUpperCase()} → ${r.targetWord.toUpperCase()}`;
+        const cmp = $("winCompare");
+        cmp.style.display = "grid";
+        cmp.innerHTML = `
+          <div class="cmp-box">
+            <span>${p1.emoji} ${p1.name}</span>
+            <strong>${p1.steps}</strong>
+            <span>langkah</span>
+            <div class="cmp-path">${(p1.path || []).map(w => w.toUpperCase()).join(" → ")}</div>
+          </div>
+          <div class="cmp-box">
+            <span>${p2.emoji} ${p2.name}</span>
+            <strong>${p2.steps}</strong>
+            <span>langkah</span>
+            <div class="cmp-path">${(p2.path || []).map(w => w.toUpperCase()).join(" → ")}</div>
+          </div>
+        `;
+        $("winPathBox").textContent = optText;
+      }
+      $("winSheet").classList.add("open");
+    }
+
+    function startNextRound() {
+      const r = state.room;
+      if (!r) return;
+      const pair = pickPair(r.startWord);
+      const nextRound = (r.round || 1) + 1;
+      const firstTurn = nextRound % 2 === 1 ? "p1" : "p2";
+      $("winSheet").classList.remove("open");
+      $("hintStrip").classList.remove("show");
+      $("wordInput").value = "";
+
+      if (state.netMode === "local") {
+        state.localAduTurn = "p1";
+        state.localAduStartTs = Date.now();
+        state.localAduData = {
+          p1: { steps: 0, finishedAt: null, path: [pair.start] },
+          p2: { steps: 0, finishedAt: null, path: [pair.start] }
+        };
+        r.startWord = pair.start;
+        r.targetWord = pair.target;
+        r.optimalSteps = pair.path ? pair.path.length - 1 : 0;
+        r.turn = firstTurn;
+        r.round = nextRound;
+        r.status = "playing";
+        r.pendingRef = null;
+        r.ladder = [{ word: pair.start, by: "start", ts: Date.now(), likedBy: [], viaRef: false }];
+        r.p1 = { ...r.p1, steps: 0, finishedAt: null, path: [pair.start] };
+        r.p2 = { ...r.p2, steps: 0, finishedAt: null, path: [pair.start] };
+        renderGame();
+      } else {
+        state.onlineMyStartTs = Date.now();
+        updateRoom({
+          startWord: pair.start,
+          targetWord: pair.target,
+          optimalSteps: pair.path ? pair.path.length - 1 : 0,
+          turn: firstTurn,
+          round: nextRound,
+          status: "playing",
+          pendingRef: null,
+          ladder: [{ word: pair.start, by: "start", ts: Date.now(), likedBy: [], viaRef: false }],
+          p1: { ...r.p1, steps: 0, finishedAt: null, path: [pair.start] },
+          p2: { ...r.p2, steps: 0, finishedAt: null, path: [pair.start] }
+        });
+      }
+    }
+
+    // =========================================================================
+    // EVENT BINDINGS
+    // =========================================================================
+    $("myNameInput").value = state.myName;
+    $("myAvatarBtn").textContent = state.myEmoji;
+    buildEmojiStrip("myEmojiStrip", state.myEmoji, em => {
+      state.myEmoji = em;
+      $("myAvatarBtn").textContent = em;
+      saveProfile();
+    });
+    buildEmojiStrip("p2LocalEmojiStrip", state.p2LocalEmoji, em => {
+      state.p2LocalEmoji = em;
+      $("p2LocalAvatarBtn").textContent = em;
+    });
+    $("myNameInput").addEventListener("input", () => {
+      state.myName = $("myNameInput").value.trim() || "Pemain 1";
+      saveProfile();
+    });
+
+    $("tabLocalBtn").addEventListener("click", () => {
+      state.netMode = "local";
+      $("tabLocalBtn").classList.add("active");
+      $("tabOnlineBtn").classList.remove("active");
+      $("localPanel").style.display = "flex";
+      $("onlinePanel").style.display = "none";
+    });
+    $("tabOnlineBtn").addEventListener("click", () => {
+      state.netMode = "online";
+      $("tabOnlineBtn").classList.add("active");
+      $("tabLocalBtn").classList.remove("active");
+      $("localPanel").style.display = "none";
+      $("onlinePanel").style.display = "flex";
+    });
+
+    function setGameMode(m) {
+      state.gameMode = m;
+      $("gameModeBarengan").classList.toggle("active", m === "barengan");
+      $("gameModeAdu").classList.toggle("active", m === "adu");
+      $("gameModeDesc").textContent = m === "barengan"
+        ? "Estafet bergantian di satu tangga sampai ke kata target."
+        : "Balapan mencari langkah paling hemat di pasangan kata yang sama.";
+    }
+    $("gameModeBarengan").addEventListener("click", () => setGameMode("barengan"));
+    $("gameModeAdu").addEventListener("click", () => setGameMode("adu"));
+
+    $("waitModeBarengan").addEventListener("click", () => { if (state.myRole === "p1") updateRoom({ mode: "barengan" }); });
+    $("waitModeAdu").addEventListener("click", () => { if (state.myRole === "p1") updateRoom({ mode: "adu" }); });
+
+    $("waitCopyCodeBtn").addEventListener("click", () => { copyText(state.roomCode); showToast("Kode room disalin!"); });
+    $("waitCopyLinkBtn").addEventListener("click", () => { copyText(shareUrl(state.roomCode)); showToast("Link undangan disalin!"); });
+    $("hdrCopyLinkBtn").addEventListener("click", () => { copyText(shareUrl(state.roomCode)); showToast("Link room disalin!"); });
+
+    $("waitBackBtn").addEventListener("click", leaveRoomCleanup);
+    $("waitLeaveBtn").addEventListener("click", leaveRoomCleanup);
+    $("gameBackBtn").addEventListener("click", leaveRoomCleanup);
+    $("winLobbyBtn").addEventListener("click", leaveRoomCleanup);
+
+    ["lobbySoundBtn", "hdrSoundBtn"].forEach(id => {
+      $(id).addEventListener("click", () => {
+        SFX.enabled = !SFX.enabled;
+        syncSoundIcons();
+        showToast(SFX.enabled ? "Suara aktif" : "Suara dimatikan");
+      });
+    });
+
+    function showHint() {
+      if (!state.room) return;
+      const cur = getLastWord();
+      const path = findShortestPath(cur, state.room.targetWord);
+      const hs = $("hintStrip");
+      if (!path || path.length < 2) {
+        hs.textContent = "Petunjuk BFS tidak menemukan jalur dari kata ini.";
+      } else {
+        const nxt = path[1];
+        const idx = diffPositions(cur, nxt)[0];
+        hs.textContent = `💡 Ganti huruf ke-${idx + 1} → "${nxt.toUpperCase()}" (${path.length - 1} langkah lagi)`;
+      }
+      hs.classList.add("show");
+    }
+    $("hdrHintBtn").addEventListener("click", showHint);
+    $("quickHintBtn").addEventListener("click", showHint);
+    $("hdrNewBtn").addEventListener("click", startNextRound);
+    $("winAgainBtn").addEventListener("click", startNextRound);
+
+    $("wordInput").addEventListener("input", e => {
+      e.target.value = e.target.value.replace(/[^a-zA-Z]/g, "").toUpperCase();
+      updateDiffHint();
+    });
+
+    $("wordForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const r = state.room;
+      if (!r || r.status === "finished" || r.pendingRef) return;
+
+      const byRole = r.mode === "barengan" ? r.turn : (state.netMode === "online" ? state.myRole : state.localAduTurn);
+      if (state.netMode === "online" && r.mode === "barengan" && r.turn !== state.myRole) return;
+
+      const word = $("wordInput").value.trim().toLowerCase();
+      const prev = getLastWord();
+      const wordsArr = getCurrentLadderWords().map(x => x.word);
+
+      if (word.length !== 4) {
+        SFX.err();
+        showToast("Harus 4 huruf!");
+        $("wordForm").classList.add("shake");
+        setTimeout(() => $("wordForm").classList.remove("shake"), 320);
+        return;
+      }
+      if (diffCount(prev, word) !== 1) {
+        SFX.err();
+        showToast("Harus ganti tepat 1 huruf!");
+        $("wordForm").classList.add("shake");
+        setTimeout(() => $("wordForm").classList.remove("shake"), 320);
+        return;
+      }
+      if (wordsArr.includes(word)) {
+        SFX.err();
+        showToast("Kata sudah pernah dipakai!");
+        return;
+      }
+
+      if (KBBI_SET.has(word)) {
+        commitWord(word, byRole, false);
+      } else {
+        const refObj = { word, by: byRole, reason: "not_in_dict", prevWord: prev, status: "pending" };
+        r.pendingRef = refObj;
+        renderGame();
+        if (state.netMode === "online") updateRoom({ pendingRef: refObj });
+      }
+    });
+
+    $("refApproveBtn").addEventListener("click", () => {
+      const pr = state.room?.pendingRef;
+      if (!pr) return;
+      KBBI_SET.add(pr.word);
+      commitWord(pr.word, pr.by, true);
+    });
+
+    $("refRejectBtn").addEventListener("click", () => {
+      if (!state.room) return;
+      SFX.err();
+      state.room.pendingRef = null;
+      showToast("Kata ditolak wasit");
+      renderGame();
+      if (state.netMode === "online") updateRoom({ pendingRef: null });
+    });
+
+    $("handoffStartBtn").addEventListener("click", () => {
+      $("handoffSheet").classList.remove("open");
+      state.localAduTurn = "p2";
+      state.localAduStartTs = Date.now();
+      renderGame();
+    });
+
+    // =========================================================================
+    // STARTUP: CHECK ?room=KODE & INIT FIREBASE AUTH
+    // =========================================================================
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramRoom = (urlParams.get("room") || "").trim().toUpperCase();
+    if (paramRoom) {
+      $("tabOnlineBtn").click();
+      $("joinCodeInput").value = paramRoom;
+    }
+
+    initAuth();
+  </script>
+</body>
+</html>

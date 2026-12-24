@@ -1,0 +1,2235 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Tangga Kata 2P</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --outer-bg: #FCEAF1;
+      --bg: #FFF7FA;
+      --surface: #FFFFFF;
+      --surface-soft: #FFF0F6;
+      --border: #F5D5E3;
+      --border-strong: #EDB8CE;
+      --text: #271A20;
+      --text-muted: #8E6E7C;
+      --pink: #E1306C;
+      --pink-bright: #EC4899;
+      --pink-soft: #FFE4EE;
+      --ig-grad: linear-gradient(45deg, #FF8FA3 0%, #EC4899 45%, #E1306C 100%);
+      --danger: #DC2626;
+      --success: #16A34A;
+      --shadow-phone: 0 24px 60px -18px rgba(225, 48, 108, 0.2), 0 4px 16px rgba(39, 26, 32, 0.06);
+      --shadow-card: 0 6px 20px -12px rgba(225, 48, 108, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: var(--outer-bg);
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (min-width: 500px) {
+      body {
+        align-items: center;
+        padding: 16px 0;
+      }
+      .app {
+        height: min(100dvh - 32px, 860px);
+        border-radius: 28px;
+        box-shadow: var(--shadow-phone);
+        border: 1px solid rgba(245, 213, 227, 0.95);
+      }
+    }
+
+    /* Animations */
+    @keyframes popLetter {
+      0% { transform: scale(0.8); }
+      60% { transform: scale(1.14); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes slideInMsg {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      22%, 66% { transform: translateX(-6px); }
+      44%, 88% { transform: translateX(6px); }
+    }
+
+    @keyframes floatHeart {
+      0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+      25% { transform: translate(-50%, -85%) scale(1.25); opacity: 1; }
+      100% { transform: translate(-50%, -180%) scale(1); opacity: 0; }
+    }
+
+    @keyframes fallDown {
+      to { transform: translateY(105vh) rotate(360deg); opacity: 0.1; }
+    }
+
+    .shake { animation: shake 0.3s ease; }
+
+    .particles-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 70;
+    }
+
+    .particle {
+      position: absolute;
+      top: -24px;
+      animation: fallDown linear forwards;
+    }
+
+    .float-heart {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      font-size: 26px;
+      pointer-events: none;
+      animation: floatHeart 0.75s ease forwards;
+      z-index: 20;
+    }
+
+    /* Lobby Overlay */
+    .lobby-screen {
+      position: absolute;
+      inset: 0;
+      background: var(--bg);
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      padding: 28px 20px 24px;
+      overflow-y: auto;
+      gap: 18px;
+    }
+
+    .lobby-screen.hidden {
+      display: none;
+    }
+
+    .lobby-brand {
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .lobby-logo {
+      font-family: 'Grand Hotel', cursive;
+      font-size: 46px;
+      line-height: 1.05;
+      background: var(--ig-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .lobby-sub {
+      margin: 4px 0 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .lobby-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--pink-soft);
+      padding: 4px;
+      border-radius: 999px;
+      gap: 4px;
+    }
+
+    .lobby-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lobby-tab.active {
+      background: var(--surface);
+      color: var(--pink);
+      box-shadow: 0 3px 10px rgba(225, 48, 108, 0.14);
+    }
+
+    .lobby-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-group label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .text-input:focus {
+      border-color: var(--pink-bright);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.12);
+    }
+
+    .code-input {
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      text-align: center;
+      font-size: 18px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 14px;
+      background: var(--ig-grad);
+      color: #fff;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px -6px rgba(225, 48, 108, 0.45);
+      transition: transform 0.12s;
+    }
+
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .divider-text {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .divider-text::before, .divider-text::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .notice-box {
+      background: var(--surface-soft);
+      border: 1px dashed var(--border-strong);
+      border-radius: 14px;
+      padding: 11px 13px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .notice-box.err {
+      background: #FEF2F2;
+      border-color: #FECACA;
+      color: var(--danger);
+    }
+
+    /* 1. Game Top Header */
+    .ig-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .logo-text {
+      font-family: 'Grand Hotel', cursive;
+      font-size: 27px;
+      line-height: 1;
+      background: var(--ig-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      white-space: nowrap;
+    }
+
+    .room-pill {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      background: var(--pink-soft);
+      color: var(--pink);
+      border: none;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+
+    .room-pill.show {
+      display: inline-flex;
+    }
+
+    .dot-status {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #F59E0B;
+    }
+
+    .dot-status.online {
+      background: #16A34A;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .icon-btn:hover { background: var(--surface-soft); }
+    .icon-btn:active { transform: scale(0.92); }
+    .icon-btn svg { width: 19px; height: 19px; }
+
+    /* 2. Story Avatar Bar */
+    .stories-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      gap: 10px;
+    }
+
+    .story-players {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .story-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      font-family: inherit;
+      position: relative;
+    }
+
+    .story-ring {
+      width: 50px;
+      height: 50px;
+      border-radius: 999px;
+      padding: 2.5px;
+      background: var(--border);
+      display: grid;
+      place-items: center;
+      transition: all 0.22s ease;
+      position: relative;
+    }
+
+    .story-btn.active .story-ring {
+      background: var(--ig-grad);
+      box-shadow: 0 4px 12px rgba(225, 48, 108, 0.28);
+      transform: scale(1.04);
+    }
+
+    .story-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 2.5px solid #fff;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .turn-badge {
+      position: absolute;
+      bottom: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ig-grad);
+      color: #fff;
+      font-size: 8.5px;
+      font-weight: 800;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      border: 1.5px solid #fff;
+      white-space: nowrap;
+      opacity: 0;
+    }
+
+    .story-btn.active .turn-badge { opacity: 1; }
+
+    .story-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      max-width: 72px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    .story-btn:not(.active) .story-name {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .score-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px 11px;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 1px;
+    }
+
+    .score-title {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .score-value {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--pink);
+    }
+
+    .score-sub {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* 3. Mode Bar */
+    .mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 14px 7px;
+      flex-shrink: 0;
+    }
+
+    .mode-pills {
+      display: inline-flex;
+      background: var(--pink-soft);
+      padding: 3px;
+      border-radius: 999px;
+      gap: 2px;
+      flex: 1;
+    }
+
+    .mode-pill {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mode-pill.active {
+      background: var(--surface);
+      color: var(--pink);
+      box-shadow: 0 2px 8px rgba(225, 48, 108, 0.14);
+    }
+
+    .shuffle-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* 4. Target Card */
+    .target-card {
+      margin: 0 14px 8px;
+      padding: 10px 13px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .target-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .target-words {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .word-chip {
+      padding: 4px 10px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 14.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .word-chip.start {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .word-chip.goal {
+      background: var(--ig-grad);
+      color: #fff;
+    }
+
+    .target-arrow {
+      color: var(--pink-bright);
+      font-weight: 800;
+    }
+
+    .len-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .target-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .meta-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .tiny-pill {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .tiny-pill.hint-pill {
+      color: var(--pink);
+      background: var(--pink-soft);
+      border-color: transparent;
+    }
+
+    .hint-banner {
+      display: none;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--pink);
+      background: var(--surface-soft);
+      border: 1px dashed var(--border-strong);
+      padding: 6px 10px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .hint-banner.show { display: block; }
+
+    .status-strip {
+      display: none;
+      margin: 0 14px 6px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      background: var(--pink-soft);
+      color: var(--pink);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .status-strip.show { display: block; }
+
+    /* 5. Chat Bubble Word Ladder */
+    .ladder-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      scroll-behavior: smooth;
+    }
+
+    .ladder-feed::-webkit-scrollbar { width: 4px; }
+    .ladder-feed::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+
+    .bubble-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 7px;
+      animation: slideInMsg 0.2s ease;
+    }
+
+    .bubble-row.center { justify-content: center; }
+    .bubble-row.right { justify-content: flex-end; }
+
+    .mini-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .bubble {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 8px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: 0 3px 10px -6px rgba(39, 26, 32, 0.14);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .bubble.p2 {
+      background: #FFF0F6;
+      border-color: #F4C4D8;
+    }
+
+    .bubble.start-bubble {
+      background: var(--surface-soft);
+      padding: 7px 14px;
+      cursor: default;
+    }
+
+    .step-num {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-muted);
+      background: var(--bg);
+      min-width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+    }
+
+    .letters {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .letter {
+      width: 28px;
+      height: 30px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 15px;
+      text-transform: uppercase;
+      background: var(--bg);
+    }
+
+    .letter.changed {
+      background: var(--pink-soft);
+      color: var(--pink);
+      border: 1.5px solid #F497B8;
+      animation: popLetter 0.28s ease;
+    }
+
+    .like-btn {
+      border: none;
+      background: transparent;
+      padding: 2px;
+      cursor: pointer;
+      color: var(--border-strong);
+      display: grid;
+      place-items: center;
+    }
+
+    .like-btn.liked { color: var(--pink); }
+    .like-btn svg { width: 16px; height: 16px; }
+
+    .custom-badge {
+      font-size: 9px;
+      font-weight: 800;
+      color: var(--pink);
+      background: var(--pink-soft);
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+
+    .goal-preview {
+      align-self: center;
+      padding: 5px 13px;
+      border-radius: 999px;
+      border: 1.5px dashed var(--border-strong);
+      background: rgba(255, 255, 255, 0.7);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+
+    .goal-preview strong { color: var(--pink); }
+
+    /* 6. Composer */
+    .composer-wrap {
+      padding: 6px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .inline-msg {
+      min-height: 15px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--danger);
+    }
+
+    .inline-msg.ok { color: var(--success); }
+
+    .composer-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 6px 5px 14px;
+    }
+
+    .composer-row:focus-within {
+      border-color: var(--pink-bright);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.12);
+    }
+
+    .composer-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      min-width: 0;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .composer-input::placeholder {
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 500;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .len-counter {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      background: var(--surface);
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .len-counter.full {
+      color: var(--pink);
+      border-color: #F497B8;
+      background: var(--pink-soft);
+    }
+
+    .send-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: none;
+      background: var(--ig-grad);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(225, 48, 108, 0.3);
+    }
+
+    .send-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .send-btn svg { width: 17px; height: 17px; transform: translate(-1px, 1px); }
+
+    /* Bottom Sheets */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(39, 26, 32, 0.42);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+    }
+
+    .sheet-backdrop.open { display: flex; }
+
+    .sheet {
+      width: 100%;
+      background: var(--surface);
+      border-radius: 26px 26px 0 0;
+      padding: 12px 20px calc(22px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      max-height: 88%;
+      overflow-y: auto;
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      margin: 0 auto 2px;
+    }
+
+    .sheet h3 { margin: 0; font-size: 18px; font-weight: 800; text-align: center; }
+    .sheet p { margin: 0; font-size: 13px; color: var(--text-muted); text-align: center; line-height: 1.5; }
+
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .emoji-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .emoji-choice {
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 8px 0;
+      font-size: 19px;
+      cursor: pointer;
+    }
+
+    .emoji-choice.selected {
+      background: var(--pink-soft);
+      border-color: var(--pink);
+    }
+
+    .verify-word-pill {
+      margin: 0 auto;
+      padding: 8px 20px;
+      border-radius: 14px;
+      background: var(--pink-soft);
+      color: var(--pink);
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: 0.16em;
+    }
+
+    .win-path-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .compare-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+      font-size: 12px;
+    }
+
+    .compare-box strong {
+      display: block;
+      font-size: 18px;
+      color: var(--pink);
+      margin: 2px 0;
+    }
+
+    .rules-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rules-list li {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="particles-layer" id="particlesLayer"></div>
+
+    <!-- LOBBY SCREEN -->
+    <div class="lobby-screen" id="lobbyScreen">
+      <div class="lobby-brand">
+        <div class="lobby-logo">Tangga Kata 2P</div>
+        <p class="lobby-sub">Ubah 1 huruf per langkah sesuai KBBI</p>
+      </div>
+
+      <div class="lobby-tabs" role="tablist">
+        <button type="button" class="lobby-tab active" id="tabLocalBtn">1 HP (Gantian)</button>
+        <button type="button" class="lobby-tab" id="tabOnlineBtn">Online (Kode Room)</button>
+      </div>
+
+      <!-- Local Panel -->
+      <div class="lobby-card" id="localPanel">
+        <div class="field-group">
+          <label for="localP1Name">Nama Pemain 1</label>
+          <input type="text" id="localP1Name" class="text-input" maxlength="12" value="Pemain 1" />
+        </div>
+        <div class="field-group">
+          <label for="localP2Name">Nama Pemain 2</label>
+          <input type="text" id="localP2Name" class="text-input" maxlength="12" value="Pemain 2" />
+        </div>
+        <button type="button" class="btn-primary" id="startLocalBtn">Mulai Main</button>
+      </div>
+
+      <!-- Online Panel -->
+      <div class="lobby-card" id="onlinePanel" style="display:none;">
+        <div class="field-group">
+          <label for="onlineNameInput">Nama Kamu</label>
+          <input type="text" id="onlineNameInput" class="text-input" maxlength="12" placeholder="Contoh: Raka" value="Pemain" />
+        </div>
+        <div id="firebaseNotice" class="notice-box" style="display:none;"></div>
+        <button type="button" class="btn-primary" id="createRoomBtn">Buat Room Baru</button>
+        <div class="divider-text">atau gabung room</div>
+        <div class="field-group">
+          <input type="text" id="joinCodeInput" class="text-input code-input" maxlength="5" placeholder="KODE" />
+        </div>
+        <button type="button" class="btn-secondary" id="joinRoomBtn">Gabung Room</button>
+        <button type="button" class="btn-secondary" id="fallbackLocalBtn" style="display:none;">Pindah ke 1 HP (Gantian)</button>
+      </div>
+    </div>
+
+    <!-- GAME HEADER -->
+    <header class="ig-header">
+      <div class="header-left">
+        <span class="logo-text">Tangga Kata</span>
+        <button type="button" class="room-pill" id="roomPill" title="Salin Kode Room">
+          <span class="dot-status" id="roomDot"></span>
+          <span id="roomCodeLabel">ROOM</span>
+        </button>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="openRulesBtn" type="button" title="Aturan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9.5"></circle>
+            <path d="M9.4 9.2a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.2-2.6 3.8"></path>
+            <circle cx="12" cy="17.2" r="0.6" fill="currentColor"></circle>
+          </svg>
+        </button>
+        <button class="icon-btn" id="openCustomBtn" type="button" title="Soal Custom">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+            <line x1="12" y1="8" x2="12" y2="16"></line>
+            <line x1="8" y1="12" x2="16" y2="12"></line>
+          </svg>
+        </button>
+        <button class="icon-btn" id="soundToggleBtn" type="button" title="Suara">
+          <svg id="soundIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+          </svg>
+          <svg id="soundIconOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button class="icon-btn" id="backLobbyBtn" type="button" title="Lobby">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- STORY AVATAR BAR -->
+    <section class="stories-bar">
+      <div class="story-players">
+        <button class="story-btn active" id="player0Btn" type="button">
+          <div class="story-ring">
+            <div class="story-avatar" id="p0Avatar">🐻</div>
+            <span class="turn-badge">Giliran</span>
+          </div>
+          <span class="story-name" id="p0Name">Pemain 1</span>
+        </button>
+        <button class="story-btn" id="player1Btn" type="button">
+          <div class="story-ring">
+            <div class="story-avatar" id="p1Avatar">🐰</div>
+            <span class="turn-badge">Giliran</span>
+          </div>
+          <span class="story-name" id="p1Name">Pemain 2</span>
+        </button>
+      </div>
+      <div class="score-card">
+        <span class="score-title" id="scoreTitle">Barengan</span>
+        <span class="score-value" id="scoreValue">0 Menang</span>
+        <span class="score-sub" id="scoreSub">0 – 0 Adu</span>
+      </div>
+    </section>
+
+    <!-- MODE BAR -->
+    <div class="mode-bar">
+      <div class="mode-pills">
+        <button class="mode-pill active" id="modeBarenganBtn" type="button">Barengan</button>
+        <button class="mode-pill" id="modeHematBtn" type="button">Adu Hemat</button>
+      </div>
+      <button class="shuffle-btn" id="newWordBtn" type="button">↻ Acak Soal</button>
+    </div>
+
+    <!-- TARGET CARD -->
+    <section class="target-card">
+      <div class="target-top">
+        <div class="target-words">
+          <span class="word-chip start" id="startChip">BABI</span>
+          <span class="target-arrow">→</span>
+          <span class="word-chip goal" id="targetChip">KAMI</span>
+        </div>
+        <span class="len-tag" id="lenTag">4 huruf</span>
+      </div>
+      <div class="target-bottom">
+        <span id="stepCountLabel">Langkah: 0</span>
+        <div class="meta-pills">
+          <button class="tiny-pill" id="undoBtn" type="button" style="display:none;">↩ Ulang</button>
+          <button class="tiny-pill hint-pill" id="hintBtn" type="button">💡 Petunjuk</button>
+        </div>
+      </div>
+      <div class="hint-banner" id="hintBanner"></div>
+    </section>
+
+    <div class="status-strip" id="statusStrip"></div>
+
+    <!-- WORD LADDER FEED -->
+    <main class="ladder-feed" id="ladderFeed"></main>
+
+    <!-- INPUT COMPOSER -->
+    <footer class="composer-wrap">
+      <div class="inline-msg" id="inlineMsg"></div>
+      <form class="composer-row" id="wordForm" autocomplete="off">
+        <input
+          type="text"
+          id="wordInput"
+          class="composer-input"
+          placeholder="Ganti 1 huruf..."
+          enterkeyhint="send"
+          autocapitalize="characters"
+          spellcheck="false"
+        />
+        <span class="len-counter" id="lenCounter">0/4</span>
+        <button type="submit" class="send-btn" id="sendBtn" aria-label="Kirim kata">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </form>
+    </footer>
+
+    <!-- SHEETS -->
+    <div class="sheet-backdrop" id="profileSheet">
+      <div class="sheet">
+        <div class="sheet-handle"></div>
+        <h3>Edit Profil</h3>
+        <div class="field-group">
+          <label for="editNameInput">Nama Pemain</label>
+          <input type="text" id="editNameInput" class="text-input" maxlength="12" />
+        </div>
+        <div class="field-group">
+          <label>Avatar</label>
+          <div class="emoji-grid" id="emojiGrid"></div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-secondary" data-close="profileSheet">Batal</button>
+          <button type="button" class="btn-primary" id="saveProfileBtn">Simpan</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet-backdrop" id="rulesSheet">
+      <div class="sheet">
+        <div class="sheet-handle"></div>
+        <h3>Aturan Main</h3>
+        <ul class="rules-list">
+          <li>1. Ganti <strong>tepat 1 huruf</strong> di setiap langkah dengan panjang kata tetap sama.</li>
+          <li>2. Tidak boleh mengulang kata yang sudah dipakai di ronde berjalan.</li>
+          <li>3. Semua kata wajib ada di KBBI (jika belum ada di kamus mini, gunakan <strong>Wasit Berdua</strong>).</li>
+          <li>4. <strong>Double-tap</strong> bubble kata untuk memberi reaksi ❤️.</li>
+        </ul>
+        <button type="button" class="btn-primary" data-close="rulesSheet">Mengerti</button>
+      </div>
+    </div>
+
+    <div class="sheet-backdrop" id="customSheet">
+      <div class="sheet">
+        <div class="sheet-handle"></div>
+        <h3>Soal Custom</h3>
+        <p>Masukkan kata awal dan akhir (3–6 huruf, panjang sama).</p>
+        <div class="btn-row">
+          <div class="field-group">
+            <label for="customStart">Awal</label>
+            <input type="text" id="customStart" class="text-input code-input" maxlength="6" placeholder="BABI" />
+          </div>
+          <div class="field-group">
+            <label for="customEnd">Akhir</label>
+            <input type="text" id="customEnd" class="text-input code-input" maxlength="6" placeholder="KAMI" />
+          </div>
+        </div>
+        <div class="inline-msg" id="customMsg"></div>
+        <div class="btn-row">
+          <button type="button" class="btn-secondary" data-close="customSheet">Batal</button>
+          <button type="button" class="btn-primary" id="startCustomBtn">Mulai</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet-backdrop" id="verifySheet">
+      <div class="sheet">
+        <div class="sheet-handle"></div>
+        <h3>Wasit Berdua</h3>
+        <div class="verify-word-pill" id="verifyWordPill">KATA</div>
+        <p id="verifyText">Kata ini belum ada di kamus mini. Apakah ada di KBBI?</p>
+        <div class="btn-row" id="verifyActions">
+          <button type="button" class="btn-secondary" id="verifyRejectBtn">Tolak</button>
+          <button type="button" class="btn-primary" id="verifyAcceptBtn">Terima (Ada di KBBI)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet-backdrop" id="handoffSheet">
+      <div class="sheet">
+        <div class="sheet-handle"></div>
+        <h3 id="handoffTitle">Giliran Selesai</h3>
+        <p id="handoffDesc">Sekarang giliran pemain berikutnya.</p>
+        <button type="button" class="btn-primary" id="startHandoffTurnBtn">Mulai Giliran</button>
+      </div>
+    </div>
+
+    <div class="sheet-backdrop" id="winSheet">
+      <div class="sheet">
+        <div class="sheet-handle"></div>
+        <h3 id="winTitle">Ronde Selesai!</h3>
+        <p id="winSub"></p>
+        <div id="winCompareArea" style="display:none;"></div>
+        <div class="win-path-box" id="winPathBox"></div>
+        <div class="btn-row">
+          <button type="button" class="btn-secondary" id="copySummaryBtn">Salin Ringkasan</button>
+          <button type="button" class="btn-primary" id="playAgainBtn">Ronde Baru</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // PANDUAN HOSTING MANDIRI (Netlify / GitHub Pages / Vercel):
+    // Jika file HTML ini di-host sendiri di luar environment ini,
+    // isi object MANUAL_FIREBASE_CONFIG di bawah dengan config project Firebase Anda
+    // (pastikan Authentication -> Anonymous & Firestore Database sudah aktif).
+    // =========================================================================
+    const MANUAL_FIREBASE_CONFIG = null;
+    /* Contoh pengisian:
+    const MANUAL_FIREBASE_CONFIG = {
+      apiKey: "AIzaSy...",
+      authDomain: "nama-project.firebaseapp.com",
+      projectId: "nama-project",
+      storageBucket: "nama-project.appspot.com",
+      messagingSenderId: "1234567890",
+      appId: "1:1234567890:web:abcdef"
+    };
+    */
+
+    const appId = typeof __app_id !== "undefined" ? __app_id : "tangga-kata-2p";
+    let firebaseReady = false;
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let roomUnsub = null;
+
+    async function initFirebaseIfAvailable() {
+      let config = null;
+      if (typeof __firebase_config !== "undefined" && __firebase_config) {
+        try { config = JSON.parse(__firebase_config); } catch (_) {}
+      } else if (MANUAL_FIREBASE_CONFIG) {
+        config = MANUAL_FIREBASE_CONFIG;
+      }
+      if (!config) return false;
+      try {
+        const app = initializeApp(config);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        firebaseReady = Boolean(currentUser);
+        return firebaseReady;
+      } catch (err) {
+        console.warn("Firebase init gagal:", err);
+        return false;
+      }
+    }
+
+    // =========================================================================
+    // 1. KAMUS MINI KBBI (250+ kata 4 huruf & kata 3 huruf umum)
+    // =========================================================================
+    const RAW_4 = `
+      abai, abdi, acak, acap, acar, adab, adat, adik, adil, agak, agar, agen, ajar, ajak, ajal, akal, akan, akar, aksi, akut, alam, alap, alas, alat, alih, alir, alis, alun, alur, amal, aman, amat, amin, anak, aneh, anut, apel, apik, apit, arab, arah, arak, aras, aren, arif, arus, asah, asal, asam, asap, asik, asin, asri, asuh, atap, atas, atau, atur, awak, awal, awan, awas, awet, ayah, ayam, ayat, ayun, azan,
+      babi, baca, bada, bagi, bahu, baik, baja, baju, baka, baki, baku, bala, bali, balu, bani, bara, bari, baru, basa, basi, bata, bati, batu, baut, bawa, baya, bayi, bayu, beda, beku, bela, beli, beri, besi, beta, biar, bias, bila, bina, biru, bisa, bisu, bobo, bola, buah, bual, buas, buat, budi, buih, buka, buku, bulu, bumi, buru, busa, busi, buta,
+      caci, cara, cari, catu, cela, cina, cita, cium, coba, cuci, cuka, cula, cuma, cupu, curi, cuti,
+      dada, dadu, dagu, dahi, daki, daku, dalu, dana, dani, dara, dari, dasi, data, datu, daun, daya, debu, demi, dera, deru, desa, dewa, dewi, diam, dian, dina, dini, diri, dosa, duda, duga, duka, duku, dulu, dupa, duri, duta,
+      enak, foto, gaji, gala, gali, gara, garu, gaya, gema, gila, gita, goda, guci, gula, guli, guna, guru, gusi,
+      hadi, haji, haki, hala, halu, hama, hara, hari, haru, hati, haus, hawa, hela, hias, hina, hobi, hulu, huni,
+      ikan, ikat, ikut, ilmu, imam, iman, inap, info, inti, irit, isap, izin,
+      jadi, jaga, jago, jahe, jala, jali, jalu, jami, jamu, jara, jari, jasa, jati, jauh, jawa, jaya, jemu, jera, jika, jitu, jiwa, jual, judi, juga, juri, juru,
+      kaca, kado, kain, kaji, kaki, kaku, kala, kali, kami, kamu, kapa, kapi, kara, kari, kasa, kasi, kata, kati, kaus, kaya, kayu, keji, keju, kena, kera, kias, kilo, kina, kini, kira, kiri, kita, koda, koki, kola, kopi, kosa, kota, kuah, kuap, kuas, kuat, kubu, kuda, kuku, kuli, kuno, kura, kutu,
+      laba, labu, lada, laga, lagi, lagu, laju, laki, laku, lali, lalu, lama, lara, lari, lata, lauk, laun, laut, layu, lega, lela, lele, lena, lesu, liar, lidi, liga, lima, lina, lini, linu, lira, lisa, loba, loka, luas, luka, lupa, luru, lusa,
+      maaf, madu, maha, main, maju, maka, maki, malu, mama, mana, mara, mari, masa, mata, mati, maut, maya, mega, meja, mili, mini, miri, misa, misi, moda, mode, moka, mosi, moto, mual, muat, muda, mudi, muka, mula, muli, mumi, muri, mutu,
+      nabi, nada, nadi, naga, nama, nara, nari, nasi, nila, nira, noda, nota, nusa,
+      onak, pada, padi, padu, pagi, pagu, paha, paka, paku, pala, palu, papa, para, pari, paru, pasa, pata, pati, pauh, paus, paya, payu, peci, peka, pena, pera, peri, peti, pipa, pipi, pita, pola, poli, pori, puan, puas, puji, pula, pulu, pura, puri, putu,
+      raba, rabi, rabu, raga, ragi, ragu, raja, rama, rami, ramu, rana, rapi, rasa, rasi, rata, ratu, raut, rawa, raya, rayu, reka, rela, resi, rias, riba, ribu, rima, rina, roda, rodi, roka, roma, rona, roti, ruam, ruap, ruas, rugi, ruji, rupa, rusa, rute,
+      sabu, saga, sagu, saja, saji, saka, saku, sala, sama, sana, sapa, sapi, sapu, sara, sari, sati, satu, sauh, saus, sawa, saya, sayu, seka, sela, semi, semu, seni, sepi, seri, seru, sesi, sewa, siar, siku, sila, sina, sini, sira, sisa, sisi, sita, situ, siul, soal, soba, soda, sofa, soka, sola, solo, sore, soto, suap, suar, suci, sudi, sufi, suhu, suka, suku, sula, sulu, suni, suri, susu, syah,
+      tabu, tadi, tahu, taji, tala, tali, talu, tamu, tani, tapa, tapi, tara, tari, taru, tata, tatu, taun, taut, tawa, tebu, teka, teki, teko, tela, tema, temu, tepi, tera, teri, tiba, tiga, tina, tira, tiri, tiru, tisu, toga, toko, topi, tuah, tuai, tuak, tuan, tuas, tuba, tugu, tuju, tula, tuli, tuna, turi,
+      ubah, uban, ubin, ubur, ufuk, ujar, ukir, ukur, ulah, ulam, ular, ulas, ulat, ulek, ulet, ulur, umat, umbi, umum, umur, unit, unta, upah, upas, urai, urat, urus, urut, usai, usah, usap, usia, usik, usir, usul, usus, utas, utuh, utus,
+      visi, wada, wali, wara, wira, wudu, yoga, zona
+    `;
+
+    const RAW_3 = `
+      ada, air, aka, aki, aku, ala, alu, ama, ami, apa, api, ara, asa, asi, ayo,
+      bab, bah, bak, bal, ban, bar, bas, bau, bea, bel, bir, bis, bom, bor, bos, bot,
+      cap, cat, cek, dan, deh, dek, dia, doa, dor, dua, era, esa,
+      gas, gel, gol, gua, had, hai, hak, hal, har, iba, ibu, ide, iga, ini, iri, isi, itu, iya,
+      jam, jar, jas, jin, job, jok, jus, kak, kal, kap, kar, kas, kau, kek, kol, kop, kos, kue, kur,
+      lab, lah, lak, lap, las, lem, les, lim, lis, lok, lor, los, lot,
+      mak, mal, map, mas, mat, mau, mei, mie, mil, mol, mug, nah, nak, net, nil, nol, not,
+      oke, oli, opa, ora, oto, pak, pal, pan, pas, pel, pen, per, pet, pil, pin, pir, pis, pop, pos, pot, pun,
+      rak, ram, ras, rel, rem, ria, rib, rim, roh, rok, rol, rum,
+      sah, sak, sal, sap, sat, sel, sen, set, sia, sih, sip, sir, sop, sor, sup,
+      tak, tas, teh, tek, tel, tes, tik, tim, tin, tip, tol, ton, top, tua,
+      ubi, uda, uji, ulu, uma, umi, uri, via, wah, wal, wol, yak, yan, yen, yuk, zat, zen
+    `;
+
+    function parseWords(raw, len) {
+      return Array.from(new Set(
+        raw.split(",").map(w => w.trim().toLowerCase()).filter(w => w.length === len && /^[a-z]+$/.test(w))
+      ));
+    }
+
+    const WORDS_BY_LEN = {
+      3: parseWords(RAW_3, 3),
+      4: parseWords(RAW_4, 4)
+    };
+
+    const SESSION_DICT = new Set([...WORDS_BY_LEN[3], ...WORDS_BY_LEN[4]]);
+
+    function diffPositions(a, b) {
+      const diffs = [];
+      for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) diffs.push(i);
+      return diffs;
+    }
+
+    function diffCount(a, b) {
+      let c = 0;
+      for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) c++;
+      return c;
+    }
+
+    function buildAdj(list) {
+      const adj = new Map();
+      for (const w of list) adj.set(w, []);
+      for (let i = 0; i < list.length; i++) {
+        for (let j = i + 1; j < list.length; j++) {
+          if (diffCount(list[i], list[j]) === 1) {
+            adj.get(list[i]).push(list[j]);
+            adj.get(list[j]).push(list[i]);
+          }
+        }
+      }
+      return adj;
+    }
+
+    const ADJ_BY_LEN = {
+      3: buildAdj(WORDS_BY_LEN[3]),
+      4: buildAdj(WORDS_BY_LEN[4])
+    };
+
+    function bfsShortestPath(start, target) {
+      if (start === target) return [start];
+      const adj = ADJ_BY_LEN[start.length];
+      if (!adj || !adj.has(start) || !adj.has(target)) return null;
+      const q = [start];
+      const prev = new Map([[start, null]]);
+      while (q.length) {
+        const curr = q.shift();
+        for (const nxt of adj.get(curr) || []) {
+          if (!prev.has(nxt)) {
+            prev.set(nxt, curr);
+            if (nxt === target) {
+              const path = [];
+              let p = target;
+              while (p !== null) { path.push(p); p = prev.get(p); }
+              return path.reverse();
+            }
+            q.push(nxt);
+          }
+        }
+      }
+      return null;
+    }
+
+    const PRESET_PAIRS = [
+      ["babi", "kami"],
+      ["suka", "duka"],
+      ["padi", "nasi"],
+      ["buka", "mata"],
+      ["pagi", "hari"],
+      ["buku", "kuku"],
+      ["batu", "kata"],
+      ["kopi", "sapi"],
+      ["baru", "biru"],
+      ["mata", "rasa"],
+      ["roda", "kota"],
+      ["muda", "kuda"],
+      ["tali", "sari"],
+      ["hati", "kita"],
+      ["lagu", "malu"],
+      ["jaga", "raja"]
+    ].map(([s, t]) => ({ start: s, target: t, optimal: bfsShortestPath(s, t) }))
+     .filter(p => p.optimal && p.optimal.length >= 2);
+
+    // =========================================================================
+    // 2. SOUND (WEB AUDIO API)
+    // =========================================================================
+    const SFX = {
+      enabled: true,
+      ctx: null,
+      ensure() {
+        if (!this.enabled) return null;
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+        return this.ctx;
+      },
+      tone(freq, dur = 0.09, type = "sine", vol = 0.09, delay = 0) {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const t = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      },
+      pop() { this.tone(587, 0.08, "triangle", 0.09, 0); this.tone(784, 0.1, "triangle", 0.09, 0.05); },
+      like() { this.tone(698, 0.08, "sine", 0.08, 0); this.tone(988, 0.12, "sine", 0.08, 0.05); },
+      err() { this.tone(210, 0.12, "sawtooth", 0.05, 0); },
+      win() { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.2, "triangle", 0.1, i * 0.08)); }
+    };
+
+    // =========================================================================
+    // 3. STATE
+    // =========================================================================
+    const EMOJIS = ["🐻", "🐰", "🐱", "🐶", "🦊", "🐼", "🐨", "🐥", "🦋", "🌸", "🍓", "⚡"];
+
+    const state = {
+      isOnline: false,
+      roomCode: "",
+      myRole: -1, // 0 = Pembuat Room, 1 = Tamu (hanya online)
+      players: [
+        { name: "Pemain 1", emoji: "🐻" },
+        { name: "Pemain 2", emoji: "🐰" }
+      ],
+      scores: { sharedWins: 0, adu: [0, 0] },
+      mode: "barengan",
+      startWord: "babi",
+      targetWord: "kami",
+      activePlayer: 0,
+      ladder: [{ word: "babi", by: -1, diffIdx: -1, liked: false, custom: false }],
+      hematRuns: [null, null],
+      pendingVerify: null, // { word, diffIdx, by }
+      lastPairIdx: 0,
+      editingPlayerIdx: 0,
+      selectedEmoji: "🐻"
+    };
+
+    const $ = id => document.getElementById(id);
+
+    function openSheet(id) { $(id).classList.add("open"); }
+    function closeSheet(id) { $(id).classList.remove("open"); }
+
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.addEventListener("click", () => closeSheet(btn.dataset.close));
+    });
+
+    function showMsg(text, isOk = false) {
+      $("inlineMsg").textContent = text;
+      $("inlineMsg").classList.toggle("ok", isOk);
+    }
+
+    function launchConfetti() {
+      const layer = $("particlesLayer");
+      layer.innerHTML = "";
+      const list = ["🩷", "✨", "🎉", "🌸", "💗"];
+      for (let i = 0; i < 26; i++) {
+        const p = document.createElement("div");
+        p.className = "particle";
+        p.textContent = list[i % list.length];
+        p.style.left = `${Math.random() * 96}%`;
+        p.style.fontSize = `${14 + Math.random() * 14}px`;
+        p.style.animationDuration = `${1.5 + Math.random() * 1.4}s`;
+        p.style.animationDelay = `${Math.random() * 0.35}s`;
+        layer.appendChild(p);
+      }
+      setTimeout(() => { layer.innerHTML = ""; }, 3300);
+    }
+
+    function genRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let out = "";
+      for (let i = 0; i < 5; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function roomDocRef(code) {
+      return doc(db, "artifacts", appId, "public", "data", "rooms", code);
+    }
+
+    async function pushRoomState(extra = {}) {
+      if (!state.isOnline || !db || !currentUser || !state.roomCode) return;
+      try {
+        await updateDoc(roomDocRef(state.roomCode), {
+          players: state.players,
+          scores: state.scores,
+          mode: state.mode,
+          startWord: state.startWord,
+          targetWord: state.targetWord,
+          activePlayer: state.activePlayer,
+          ladder: state.ladder,
+          hematRuns: state.hematRuns,
+          pendingVerify: state.pendingVerify,
+          ...extra,
+          updatedAt: Date.now()
+        });
+      } catch (err) {
+        console.warn("Gagal sinkron:", err);
+      }
+    }
+
+    function currentWord() {
+      return state.ladder.length ? state.ladder[state.ladder.length - 1].word : state.startWord;
+    }
+
+    function isMyTurn() {
+      if (!state.isOnline) return true;
+      return state.activePlayer === state.myRole;
+    }
+
+    function copyText(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      ta.remove();
+    }
+
+    // =========================================================================
+    // 4. RENDERING
+    // =========================================================================
+    function renderAll() {
+      $("p0Avatar").textContent = state.players[0].emoji;
+      $("p0Name").textContent = state.players[0].name;
+      $("p1Avatar").textContent = state.players[1].emoji;
+      $("p1Name").textContent = state.players[1].name;
+
+      $("player0Btn").classList.toggle("active", state.activePlayer === 0);
+      $("player1Btn").classList.toggle("active", state.activePlayer === 1);
+
+      $("scoreTitle").textContent = state.mode === "barengan" ? "Barengan" : "Adu Hemat";
+      $("scoreValue").textContent = state.mode === "barengan"
+        ? `${state.scores.sharedWins} Menang`
+        : `${state.scores.adu[0]} – ${state.scores.adu[1]}`;
+      $("scoreSub").textContent = state.mode === "barengan"
+        ? `${state.scores.adu[0]} – ${state.scores.adu[1]} Adu`
+        : `${state.scores.sharedWins} Bareng`;
+
+      $("modeBarenganBtn").classList.toggle("active", state.mode === "barengan");
+      $("modeHematBtn").classList.toggle("active", state.mode === "hemat");
+
+      $("roomPill").classList.toggle("show", state.isOnline);
+      if (state.isOnline) {
+        $("roomCodeLabel").textContent = state.roomCode;
+        const p2Joined = state.players[1] && state.players[1].name !== "Menunggu...";
+        $("roomDot").classList.toggle("online", p2Joined);
+      }
+
+      const len = state.startWord.length;
+      $("startChip").textContent = state.startWord.toUpperCase();
+      $("targetChip").textContent = state.targetWord.toUpperCase();
+      $("lenTag").textContent = `${len} huruf`;
+
+      const steps = Math.max(0, state.ladder.length - 1);
+      $("stepCountLabel").textContent = `Langkah: ${steps}`;
+      $("undoBtn").style.display = state.mode === "hemat" && steps > 0 && isMyTurn() ? "inline-flex" : "none";
+
+      $("wordInput").maxLength = len;
+      const val = $("wordInput").value.trim();
+      $("lenCounter").textContent = `${val.length}/${len}`;
+      $("lenCounter").classList.toggle("full", val.length === len);
+
+      const canType = isMyTurn() && !state.pendingVerify && currentWord() !== state.targetWord;
+      $("wordInput").disabled = !canType;
+      $("sendBtn").disabled = !canType;
+      $("wordInput").placeholder = canType
+        ? `Ganti 1 huruf dari ${currentWord().toUpperCase()}...`
+        : `Menunggu giliran ${state.players[state.activePlayer].name}...`;
+
+      const strip = $("statusStrip");
+      if (state.isOnline && state.players[1].name === "Menunggu...") {
+        strip.textContent = `Menunggu Pemain 2 masuk ke kode room ${state.roomCode}`;
+        strip.classList.add("show");
+      } else if (state.mode === "hemat" && state.activePlayer === 1 && state.hematRuns[0]) {
+        strip.textContent = `Giliran ${state.players[1].name}: kalahin ${state.hematRuns[0].steps} langkah`;
+        strip.classList.add("show");
+      } else {
+        strip.classList.remove("show");
+      }
+
+      renderLadder();
+
+      if (state.pendingVerify) {
+        const pv = state.pendingVerify;
+        $("verifyWordPill").textContent = pv.word.toUpperCase();
+        const isJudge = !state.isOnline || pv.by !== state.myRole;
+        $("verifyText").textContent = isJudge
+          ? `"${pv.word.toUpperCase()}" belum ada di kamus mini. Terima sebagai kata KBBI?`
+          : `Menunggu konfirmasi lawan untuk "${pv.word.toUpperCase()}"...`;
+        $("verifyActions").style.display = isJudge ? "grid" : "none";
+        openSheet("verifySheet");
+      } else {
+        closeSheet("verifySheet");
+      }
+    }
+
+    function renderLadder() {
+      const feed = $("ladderFeed");
+      feed.innerHTML = "";
+
+      state.ladder.forEach((item, idx) => {
+        const row = document.createElement("div");
+        const isStart = idx === 0;
+        const isRight = state.mode === "barengan" ? item.by === 1 : false;
+        row.className = "bubble-row" + (isStart ? " center" : isRight ? " right" : "");
+
+        if (!isStart && !isRight) {
+          const av = document.createElement("div");
+          av.className = "mini-avatar";
+          av.textContent = state.players[item.by]?.emoji || "🐻";
+          row.appendChild(av);
+        }
+
+        const bubble = document.createElement("div");
+        bubble.className = "bubble" + (isStart ? " start-bubble" : item.by === 1 ? " p2" : "");
+
+        if (!isStart) {
+          const num = document.createElement("span");
+          num.className = "step-num";
+          num.textContent = idx;
+          bubble.appendChild(num);
+        }
+
+        const letters = document.createElement("div");
+        letters.className = "letters";
+        for (let i = 0; i < item.word.length; i++) {
+          const sp = document.createElement("span");
+          sp.className = "letter" + (i === item.diffIdx ? " changed" : "");
+          sp.textContent = item.word[i].toUpperCase();
+          letters.appendChild(sp);
+        }
+        bubble.appendChild(letters);
+
+        if (item.custom) {
+          const b = document.createElement("span");
+          b.className = "custom-badge";
+          b.textContent = "KBBI";
+          bubble.appendChild(b);
+        }
+
+        if (!isStart) {
+          const likeBtn = document.createElement("button");
+          likeBtn.type = "button";
+          likeBtn.className = "like-btn" + (item.liked ? " liked" : "");
+          likeBtn.innerHTML = item.liked
+            ? `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`
+            : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
+          likeBtn.addEventListener("click", e => {
+            e.stopPropagation();
+            toggleLike(idx, bubble);
+          });
+          bubble.appendChild(likeBtn);
+
+          let lastTap = 0;
+          bubble.addEventListener("click", () => {
+            const now = Date.now();
+            if (now - lastTap < 300) toggleLike(idx, bubble, true);
+            lastTap = now;
+          });
+        }
+
+        row.appendChild(bubble);
+
+        if (!isStart && isRight) {
+          const av = document.createElement("div");
+          av.className = "mini-avatar";
+          av.textContent = state.players[item.by]?.emoji || "🐰";
+          row.appendChild(av);
+        }
+
+        feed.appendChild(row);
+      });
+
+      const goal = document.createElement("div");
+      goal.className = "goal-preview";
+      goal.innerHTML = `Target: <strong>${state.targetWord.toUpperCase()}</strong>`;
+      feed.appendChild(goal);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function toggleLike(idx, bubbleEl, force = false) {
+      const item = state.ladder[idx];
+      if (!item) return;
+      item.liked = force ? true : !item.liked;
+      if (item.liked) {
+        SFX.like();
+        const h = document.createElement("span");
+        h.className = "float-heart";
+        h.textContent = "❤️";
+        bubbleEl.appendChild(h);
+        setTimeout(() => h.remove(), 760);
+      }
+      renderLadder();
+      pushRoomState();
+    }
+
+    // =========================================================================
+    // 5. GAME LOGIC
+    // =========================================================================
+    function pickRandomPair() {
+      let i = Math.floor(Math.random() * PRESET_PAIRS.length);
+      if (PRESET_PAIRS.length > 1 && i === state.lastPairIdx) i = (i + 1) % PRESET_PAIRS.length;
+      state.lastPairIdx = i;
+      return PRESET_PAIRS[i];
+    }
+
+    function startNewRound(pair = null) {
+      const p = pair || pickRandomPair();
+      state.startWord = p.start;
+      state.targetWord = p.target;
+      state.activePlayer = 0;
+      state.hematRuns = [null, null];
+      state.pendingVerify = null;
+      state.ladder = [{ word: p.start, by: -1, diffIdx: -1, liked: false, custom: false }];
+      $("hintBanner").classList.remove("show");
+      $("wordInput").value = "";
+      showMsg("");
+      renderAll();
+      pushRoomState();
+    }
+
+    function acceptWord(word, diffIdx, isCustom = false, byPlayer = state.activePlayer) {
+      SFX.pop();
+      state.ladder.push({ word, by: byPlayer, diffIdx, liked: false, custom: isCustom });
+      state.pendingVerify = null;
+      $("wordInput").value = "";
+      $("hintBanner").classList.remove("show");
+      showMsg("");
+
+      if (word === state.targetWord) {
+        handleWin();
+        return;
+      }
+
+      if (state.mode === "barengan") {
+        state.activePlayer = state.activePlayer === 0 ? 1 : 0;
+      }
+      renderAll();
+      pushRoomState();
+      if (isMyTurn()) $("wordInput").focus();
+    }
+
+    function handleWin() {
+      SFX.win();
+      launchConfetti();
+      const steps = state.ladder.length - 1;
+
+      if (state.mode === "barengan") {
+        state.scores.sharedWins++;
+        renderAll();
+        pushRoomState();
+        const opt = bfsShortestPath(state.startWord, state.targetWord);
+        $("winTitle").textContent = "Ronde Selesai! 🎉";
+        $("winSub").textContent = `${state.startWord.toUpperCase()} → ${state.targetWord.toUpperCase()} dalam ${steps} langkah` +
+          (opt ? ` (terpendek: ${opt.length - 1})` : "");
+        $("winCompareArea").style.display = "none";
+        $("winPathBox").textContent = state.ladder.map(x => x.word.toUpperCase()).join(" → ");
+        openSheet("winSheet");
+        return;
+      }
+
+      // Adu Hemat
+      state.hematRuns[state.activePlayer] = {
+        ladder: state.ladder.map(x => ({ ...x })),
+        steps
+      };
+
+      if (state.activePlayer === 0) {
+        if (state.isOnline) {
+          state.activePlayer = 1;
+          state.ladder = [{ word: state.startWord, by: -1, diffIdx: -1, liked: false, custom: false }];
+          renderAll();
+          pushRoomState();
+        } else {
+          $("handoffTitle").textContent = `${state.players[0].name} selesai: ${steps} langkah`;
+          $("handoffDesc").textContent = `Sekarang giliran ${state.players[1].name} untuk mencari langkah lebih sedikit.`;
+          openSheet("handoffSheet");
+        }
+      } else {
+        const r0 = state.hematRuns[0].steps;
+        const r1 = state.hematRuns[1].steps;
+        let title = "Hasil Seri!";
+        if (r0 < r1) { state.scores.adu[0]++; title = `${state.players[0].name} Menang!`; }
+        else if (r1 < r0) { state.scores.adu[1]++; title = `${state.players[1].name} Menang!`; }
+        renderAll();
+        pushRoomState();
+
+        $("winTitle").textContent = title;
+        $("winSub").textContent = `${state.startWord.toUpperCase()} → ${state.targetWord.toUpperCase()}`;
+        const cmp = $("winCompareArea");
+        cmp.style.display = "grid";
+        cmp.className = "compare-grid";
+        cmp.innerHTML = `
+          <div class="compare-box"><span>${state.players[0].name}</span><strong>${r0}</strong><span>langkah</span></div>
+          <div class="compare-box"><span>${state.players[1].name}</span><strong>${r1}</strong><span>langkah</span></div>
+        `;
+        $("winPathBox").innerHTML =
+          `<div>${state.players[0].name}: ${state.hematRuns[0].ladder.map(x => x.word.toUpperCase()).join(" → ")}</div>` +
+          `<div>${state.players[1].name}: ${state.hematRuns[1].ladder.map(x => x.word.toUpperCase()).join(" → ")}</div>`;
+        openSheet("winSheet");
+      }
+    }
+
+    // =========================================================================
+    // 6. LOBBY & ONLINE ROOM EVENTS
+    // =========================================================================
+    $("tabLocalBtn").addEventListener("click", () => {
+      $("tabLocalBtn").classList.add("active");
+      $("tabOnlineBtn").classList.remove("active");
+      $("localPanel").style.display = "flex";
+      $("onlinePanel").style.display = "none";
+    });
+
+    $("tabOnlineBtn").addEventListener("click", () => {
+      $("tabOnlineBtn").classList.add("active");
+      $("tabLocalBtn").classList.remove("active");
+      $("localPanel").style.display = "none";
+      $("onlinePanel").style.display = "flex";
+      const notice = $("firebaseNotice");
+      if (!firebaseReady) {
+        notice.textContent = "Server online belum terhubung. Jika di-host mandiri, isi MANUAL_FIREBASE_CONFIG di dalam file HTML ini.";
+        notice.className = "notice-box";
+        notice.style.display = "block";
+        $("createRoomBtn").disabled = true;
+        $("joinRoomBtn").disabled = true;
+        $("fallbackLocalBtn").style.display = "block";
+      } else {
+        notice.style.display = "none";
+        $("createRoomBtn").disabled = false;
+        $("joinRoomBtn").disabled = false;
+        $("fallbackLocalBtn").style.display = "none";
+      }
+    });
+
+    $("fallbackLocalBtn").addEventListener("click", () => $("tabLocalBtn").click());
+
+    $("startLocalBtn").addEventListener("click", () => {
+      if (roomUnsub) { roomUnsub(); roomUnsub = null; }
+      state.isOnline = false;
+      state.roomCode = "";
+      state.myRole = -1;
+      state.players[0].name = $("localP1Name").value.trim() || "Pemain 1";
+      state.players[1].name = $("localP2Name").value.trim() || "Pemain 2";
+      $("lobbyScreen").classList.add("hidden");
+      startNewRound(PRESET_PAIRS[0]);
+    });
+
+    function subscribeRoom(code) {
+      if (roomUnsub) roomUnsub();
+      roomUnsub = onSnapshot(roomDocRef(code), snap => {
+        if (!snap.exists()) return;
+        const d = snap.data();
+        state.players = d.players || state.players;
+        state.scores = d.scores || state.scores;
+        state.mode = d.mode || state.mode;
+        state.startWord = d.startWord || state.startWord;
+        state.targetWord = d.targetWord || state.targetWord;
+        state.activePlayer = typeof d.activePlayer === "number" ? d.activePlayer : 0;
+        state.ladder = Array.isArray(d.ladder) ? d.ladder : state.ladder;
+        state.hematRuns = Array.isArray(d.hematRuns) ? d.hematRuns : [null, null];
+        state.pendingVerify = d.pendingVerify || null;
+        renderAll();
+      }, err => {
+        console.warn("Snapshot error:", err);
+      });
+    }
+
+    $("createRoomBtn").addEventListener("click", async () => {
+      if (!firebaseReady || !currentUser) return;
+      const name = $("onlineNameInput").value.trim() || "Pemain 1";
+      const code = genRoomCode();
+      state.isOnline = true;
+      state.roomCode = code;
+      state.myRole = 0;
+      state.players = [
+        { name, emoji: "🐻" },
+        { name: "Menunggu...", emoji: "🐰" }
+      ];
+      state.scores = { sharedWins: 0, adu: [0, 0] };
+      state.mode = "barengan";
+      state.startWord = "babi";
+      state.targetWord = "kami";
+      state.activePlayer = 0;
+      state.ladder = [{ word: "babi", by: -1, diffIdx: -1, liked: false, custom: false }];
+      state.hematRuns = [null, null];
+      state.pendingVerify = null;
+
+      await setDoc(roomDocRef(code), {
+        players: state.players,
+        scores: state.scores,
+        mode: state.mode,
+        startWord: state.startWord,
+        targetWord: state.targetWord,
+        activePlayer: state.activePlayer,
+        ladder: state.ladder,
+        hematRuns: state.hematRuns,
+        pendingVerify: null,
+        createdAt: Date.now()
+      });
+
+      subscribeRoom(code);
+      $("lobbyScreen").classList.add("hidden");
+      renderAll();
+    });
+
+    $("joinRoomBtn").addEventListener("click", async () => {
+      if (!firebaseReady || !currentUser) return;
+      const code = $("joinCodeInput").value.trim().toUpperCase();
+      const notice = $("firebaseNotice");
+      if (code.length < 4) {
+        notice.textContent = "Masukkan kode room yang valid (4–5 karakter).";
+        notice.className = "notice-box err";
+        notice.style.display = "block";
+        return;
+      }
+      const snap = await getDoc(roomDocRef(code));
+      if (!snap.exists()) {
+        notice.textContent = `Room "${code}" tidak ditemukan.`;
+        notice.className = "notice-box err";
+        notice.style.display = "block";
+        return;
+      }
+      const name = $("onlineNameInput").value.trim() || "Pemain 2";
+      const data = snap.data();
+      const updatedPlayers = [...(data.players || [{ name: "Pemain 1", emoji: "🐻" }, { name: "Pemain 2", emoji: "🐰" }])];
+      updatedPlayers[1] = { ...updatedPlayers[1], name };
+
+      state.isOnline = true;
+      state.roomCode = code;
+      state.myRole = 1;
+      await updateDoc(roomDocRef(code), { players: updatedPlayers });
+      subscribeRoom(code);
+      $("lobbyScreen").classList.add("hidden");
+      renderAll();
+    });
+
+    $("backLobbyBtn").addEventListener("click", () => {
+      if (roomUnsub) { roomUnsub(); roomUnsub = null; }
+      state.isOnline = false;
+      $("lobbyScreen").classList.remove("hidden");
+    });
+
+    $("roomPill").addEventListener("click", () => {
+      copyText(state.roomCode);
+      showMsg(`Kode room ${state.roomCode} disalin`, true);
+      setTimeout(() => showMsg(""), 1600);
+    });
+
+    // =========================================================================
+    // 7. GAME INTERACTIONS
+    // =========================================================================
+    $("wordInput").addEventListener("input", e => {
+      e.target.value = e.target.value.replace(/[^a-zA-Z]/g, "").toUpperCase();
+      const len = state.startWord.length;
+      $("lenCounter").textContent = `${e.target.value.length}/${len}`;
+      $("lenCounter").classList.toggle("full", e.target.value.length === len);
+      showMsg("");
+    });
+
+    $("wordForm").addEventListener("submit", e => {
+      e.preventDefault();
+      if (!isMyTurn()) return;
+      const word = $("wordInput").value.trim().toLowerCase();
+      const prev = currentWord();
+      const len = state.startWord.length;
+
+      if (word.length !== len) {
+        SFX.err();
+        showMsg(`Harus ${len} huruf`);
+        return;
+      }
+      const diffs = diffPositions(prev, word);
+      if (diffs.length !== 1) {
+        SFX.err();
+        showMsg(diffs.length === 0 ? "Kata masih sama" : `Harus beda 1 huruf (bukan ${diffs.length})`);
+        return;
+      }
+      if (state.ladder.some(x => x.word === word)) {
+        SFX.err();
+        showMsg("Kata sudah dipakai");
+        return;
+      }
+
+      if (SESSION_DICT.has(word)) {
+        acceptWord(word, diffs[0], false, state.activePlayer);
+      } else {
+        state.pendingVerify = { word, diffIdx: diffs[0], by: state.activePlayer };
+        renderAll();
+        pushRoomState();
+      }
+    });
+
+    $("verifyAcceptBtn").addEventListener("click", () => {
+      if (!state.pendingVerify) return;
+      const pv = state.pendingVerify;
+      SESSION_DICT.add(pv.word);
+      acceptWord(pv.word, pv.diffIdx, true, pv.by);
+    });
+
+    $("verifyRejectBtn").addEventListener("click", () => {
+      state.pendingVerify = null;
+      SFX.err();
+      showMsg("Kata ditolak wasit");
+      renderAll();
+      pushRoomState();
+    });
+
+    $("startHandoffTurnBtn").addEventListener("click", () => {
+      closeSheet("handoffSheet");
+      state.activePlayer = 1;
+      state.ladder = [{ word: state.startWord, by: -1, diffIdx: -1, liked: false, custom: false }];
+      renderAll();
+    });
+
+    $("undoBtn").addEventListener("click", () => {
+      if (state.mode !== "hemat" || state.ladder.length <= 1 || !isMyTurn()) return;
+      state.ladder.pop();
+      renderAll();
+      pushRoomState();
+    });
+
+    $("hintBtn").addEventListener("click", () => {
+      const path = bfsShortestPath(currentWord(), state.targetWord);
+      const b = $("hintBanner");
+      if (!path || path.length < 2) {
+        b.textContent = "Petunjuk tidak tersedia untuk pasangan kata ini.";
+      } else {
+        const nxt = path[1];
+        const i = diffPositions(currentWord(), nxt)[0];
+        b.textContent = `💡 Ganti huruf ke-${i + 1} → "${nxt.toUpperCase()}" (${path.length - 1} langkah lagi)`;
+      }
+      b.classList.add("show");
+    });
+
+    $("modeBarenganBtn").addEventListener("click", () => {
+      if (state.mode === "barengan") return;
+      state.mode = "barengan";
+      startNewRound({ start: state.startWord, target: state.targetWord });
+    });
+
+    $("modeHematBtn").addEventListener("click", () => {
+      if (state.mode === "hemat") return;
+      state.mode = "hemat";
+      startNewRound({ start: state.startWord, target: state.targetWord });
+    });
+
+    $("newWordBtn").addEventListener("click", () => startNewRound());
+    $("playAgainBtn").addEventListener("click", () => { closeSheet("winSheet"); startNewRound(); });
+
+    $("copySummaryBtn").addEventListener("click", () => {
+      const txt = `Tangga Kata 2P\n${state.startWord.toUpperCase()} → ${state.targetWord.toUpperCase()}\n` +
+        state.ladder.map(x => x.word.toUpperCase()).join(" → ");
+      copyText(txt);
+      const btn = $("copySummaryBtn");
+      btn.textContent = "Tersalin!";
+      setTimeout(() => { btn.textContent = "Salin Ringkasan"; }, 1400);
+    });
+
+    $("openRulesBtn").addEventListener("click", () => openSheet("rulesSheet"));
+    $("openCustomBtn").addEventListener("click", () => { $("customMsg").textContent = ""; openSheet("customSheet"); });
+    $("soundToggleBtn").addEventListener("click", () => {
+      SFX.enabled = !SFX.enabled;
+      $("soundIconOn").style.display = SFX.enabled ? "block" : "none";
+      $("soundIconOff").style.display = SFX.enabled ? "none" : "block";
+    });
+
+    $("startCustomBtn").addEventListener("click", () => {
+      const s = $("customStart").value.trim().toLowerCase();
+      const t = $("customEnd").value.trim().toLowerCase();
+      if (!/^[a-z]{3,6}$/.test(s) || !/^[a-z]{3,6}$/.test(t) || s.length !== t.length || s === t) {
+        $("customMsg").textContent = "Masukkan 2 kata berbeda (3–6 huruf, panjang sama).";
+        return;
+      }
+      closeSheet("customSheet");
+      $("customStart").value = "";
+      $("customEnd").value = "";
+      startNewRound({ start: s, target: t });
+    });
+
+    function openProfile(idx) {
+      if (state.isOnline && idx !== state.myRole) return;
+      state.editingPlayerIdx = idx;
+      state.selectedEmoji = state.players[idx].emoji;
+      $("editNameInput").value = state.players[idx].name;
+      const grid = $("emojiGrid");
+      grid.innerHTML = "";
+      EMOJIS.forEach(em => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "emoji-choice" + (em === state.selectedEmoji ? " selected" : "");
+        b.textContent = em;
+        b.addEventListener("click", () => {
+          state.selectedEmoji = em;
+          grid.querySelectorAll(".emoji-choice").forEach(x => x.classList.remove("selected"));
+          b.classList.add("selected");
+        });
+        grid.appendChild(b);
+      });
+      openSheet("profileSheet");
+    }
+
+    $("player0Btn").addEventListener("click", () => openProfile(0));
+    $("player1Btn").addEventListener("click", () => openProfile(1));
+    $("saveProfileBtn").addEventListener("click", () => {
+      const idx = state.editingPlayerIdx;
+      state.players[idx] = {
+        name: $("editNameInput").value.trim() || `Pemain ${idx + 1}`,
+        emoji: state.selectedEmoji
+      };
+      closeSheet("profileSheet");
+      renderAll();
+      pushRoomState();
+    });
+
+    // Init
+    initFirebaseIfAvailable();
+  </script>
+</body>
+</html>
